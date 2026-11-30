@@ -92,7 +92,7 @@ function savedNote(p) {
   if (p.builtin || sv === "ok") return "";
   const mb = p.sizeMB ? ` (${p.sizeMB} MB)` : "";
   const why = sv === "big" ? `This dataset${mb} is too big to keep in your browser` : `Your browser's storage for loaded datasets is full`;
-  const after = p.kaggle ? "It will re-download from Kaggle the next time you open it." : "You can practise now, but after you close or reload the page you'll need to drop the CSV in again.";
+  const after = p.kaggle ? "It will re-download from Kaggle the next time you open it." : "You can practice now, but after you close or reload the page you'll need to drop the CSV in again.";
   const fix = sv === "full" ? " Removing an older dataset on Find data frees space." : "";
   return `${why}. ${after}${fix} Your progress on its questions is still saved.`;
 }
@@ -181,7 +181,7 @@ async function openPack(pack, csvTables) {
     if (pack.builtin) tablesCsv = await fetchBuiltInTables(pack);
     else tablesCsv = loadCsv(pack.id);
     if (!tablesCsv && pack.kaggle) { const got = await fetchKaggleTables(pack.kaggle, pack.files); tablesCsv = got.tables; }
-    if (!tablesCsv) throw new Error(`“${pack.name}” was too big to keep in this browser, so its data is gone after a reload. Drop the CSV in again on Find data to keep practising; your progress on its questions was kept.`);
+    if (!tablesCsv) throw new Error(`“${pack.name}” was too big to keep in this browser, so its data is gone after a reload. Drop the CSV in again on Find data to keep practicing; your progress on its questions was kept.`);
   }
   if (db) db.close();
   db = new SQL.Database();
@@ -251,7 +251,7 @@ async function fetchKaggleTables(ref, files, onStep) {
   list = list.slice().sort((a, b) => (a.bytes || 0) - (b.bytes || 0));
   const pick = []; let total = 0;
   for (const f of list) { if (pick.length >= 4) break; if ((f.bytes || 0) > 40e6) continue; if (total + (f.bytes || 0) > 60e6) continue; pick.push(f); total += f.bytes || 0; }
-  if (!pick.length) throw new Error("Every CSV in this dataset is over 40 MB, too big to practise on in a browser.");
+  if (!pick.length) throw new Error("Every CSV in this dataset is over 40 MB, too big to practice on in a browser.");
   const used = new Set(), tables = [];
   for (const f of pick) {
     onStep && onStep(`Downloading ${f.name} (${fmtBytes(f.bytes)})…`);
@@ -426,7 +426,7 @@ function renderFind() {
   $("view").innerHTML = `
   <section class="hero"><div class="wrap">
     <div class="hero-copy">
-      <h1>Practise SQL interviews on <em>real Kaggle data</em>.</h1>
+      <h1>Practice SQL interviews on <em>real Kaggle data</em>.</h1>
       <p class="lede">Search any theme you care about, load a real dataset, and work through interview-style questions from easy to hard. Then sit a timed mock interview and watch your readiness climb.</p>
       <p class="hero-start"><button type="button" class="btn primary" data-tryq="coffee|coffee-1">Try a coffee SQL question →</button></p>
       <form class="searchbox" id="sform" role="search"><input id="sq" type="search" placeholder="Try “coffee”, “nba”, “spotify”…" aria-label="Search themes" value="${esc(lastSearch.q)}"><button type="submit" id="sbtn">Search Kaggle</button></form>
@@ -437,7 +437,7 @@ function renderFind() {
   </div></section>
   <div class="wrap steps">
     <div class="step">${px("search", "Search")}<div><b>1 · Search</b><span>Pick any theme. Ready-made packs open instantly; any Kaggle dataset loads in one click.</span></div></div>
-    <div class="step">${px("term", "Practise")}<div><b>2 · Practise</b><span>Answer interview questions in real SQLite. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs, Check grades.</span></div></div>
+    <div class="step">${px("term", "Practice")}<div><b>2 · Practice</b><span>Answer interview questions in real SQLite. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs, Check grades.</span></div></div>
     <div class="step">${px("book", "Learn")}<div><b>3 · Learn</b><span>Stuck? Every question links to a two-minute chapter of the Guide.</span></div></div>
     <div class="step">${px("clock", "Mock")}<div><b>4 · Mock it</b><span>Sit a 25-minute mock interview and get a hire / no-hire debrief.</span></div></div>
   </div>
@@ -446,7 +446,7 @@ function renderFind() {
     <div class="kag" id="kaglist"></div>
   </section>
   <section class="wrap section" id="libsec">
-    <div class="sec-head"><h2 id="libtitle">Ready-to-practise packs</h2><span class="sub">Real Kaggle datasets with hand-written, verified interview questions</span></div>
+    <div class="sec-head"><h2 id="libtitle">Ready-to-practice packs</h2><span class="sub">Real Kaggle datasets with hand-written, verified interview questions</span></div>
     <div class="grid-cards" id="libgrid"></div>
   </section>
   <div class="band">${waves("var(--bg)", "#4a1e26")}</div>
@@ -493,7 +493,7 @@ function packCard(p) {
     <div class="meta">${p.tables.map(t => `<code>${esc(t.name)}</code>`).join(" ")}</div>
     ${savedNote(p) ? `<div class="meta">⚠ Not saved in this browser${p.kaggle ? ", re-downloads on open" : ""}.</div>` : ""}
     <div class="levelbar">${lv.map(([l, n]) => `<span class="lv-${l}">${n} ${l}</span>`).join("")}</div>
-    <div class="row"><button class="btn primary small" data-open="${esc(p.id)}">${solved ? `Continue · ${solved}/${p.questions.length} solved` : "Start practising"}</button>${p.builtin ? "" : `<button class="btn ghost small" data-forget="${esc(p.id)}">Remove</button>`}</div></div></article>`;
+    <div class="row"><button class="btn primary small" data-open="${esc(p.id)}">${solved ? `Continue · ${solved}/${p.questions.length} solved` : "Start practicing"}</button>${p.builtin ? "" : `<button class="btn ghost small" data-forget="${esc(p.id)}">Remove</button>`}</div></div></article>`;
 }
 function scorePack(p, q) {
   if (!q) return 1;
@@ -504,7 +504,7 @@ function renderLib(q) {
   const ranked = builtins.map(p => [scorePack(p, q), p]).sort((a, b) => b[0] - a[0]);
   const hits = ranked.filter(x => x[0] > 0).map(x => x[1]);
   const show = q && hits.length ? hits : builtins;
-  $("libtitle").textContent = q && hits.length ? `Ready-made packs matching “${q}”` : q ? "Ready-made packs (none match, browse them all)" : "Ready-to-practise packs";
+  $("libtitle").textContent = q && hits.length ? `Ready-made packs matching “${q}”` : q ? "Ready-made packs (none match, browse them all)" : "Ready-to-practice packs";
   $("libgrid").innerHTML = show.map(packCard).join("");
 }
 let searchSeq = 0;
@@ -531,7 +531,7 @@ function renderKag(r) {
   $("kaglist").innerHTML = r.items.map(d => `<div class="kag-item win">
     <div><h4>${esc(d.title)}</h4><div class="meta">${esc(d.sub)}</div>
     <div class="meta"><a href="${KAGGLE}/datasets/${esc(d.ref)}" target="_blank" rel="noopener">${esc(d.ref)} ↗</a> · ${fmtBytes(d.bytes)} zipped${d.votes ? ` · ${esc(d.votes.toLocaleString())} votes` : ""}${d.downloads ? ` · ${esc(d.downloads.toLocaleString())} downloads` : ""}${d.lic ? " · " + esc(d.lic) : ""}</div></div>
-    <div><button class="btn primary small" data-kag="${esc(d.ref)}" data-title="${esc(d.title)}">Load &amp; practise</button></div>
+    <div><button class="btn primary small" data-kag="${esc(d.ref)}" data-title="${esc(d.title)}">Load &amp; practice</button></div>
     <div class="status" data-kstat="${esc(d.ref)}" hidden></div></div>`).join("");
 }
 document.addEventListener("click", e => { if ($("view").contains(e.target)) onPackClick(e); });
@@ -682,7 +682,7 @@ function showLearn(q) {
   const chs = q.concepts.map(chapter).filter(Boolean);
   $("learn").innerHTML = `<div class="callout learn"><strong>Brush up, then try again:</strong> ${chs.map(c => `<button type="button" class="tag" data-chap="${c.id}">${esc(c.title)}</button>`).join(" ")}</div>`;
 }
-function showFollow(q) { $("learn").innerHTML = q.followUp ? `<div class="callout learn"><strong>Interviewer follow-up:</strong> ${esc(q.followUp)} <span class="meta">Practise answering out loud.</span></div>` : ""; }
+function showFollow(q) { $("learn").innerHTML = q.followUp ? `<div class="callout learn"><strong>Interviewer follow-up:</strong> ${esc(q.followUp)} <span class="meta">Practice answering out loud.</span></div>` : ""; }
 function showSolution(q) {
   $("solution").innerHTML = `<div style="display:grid;gap:8px"><div class="meta">Answer key</div><pre class="code">${esc(q.solution)}</pre><div><button class="btn small" type="button" id="runkey">Run answer key</button></div></div>`;
   $("runkey").onclick = () => { lastResult = null; renderResult(expected[q.id], "Answer key output"); };
@@ -694,7 +694,7 @@ async function renderPractice() {
   if (!active) {
     const p = S.packId && packById(S.packId);
     if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn primary" href="#find">Go to Find data</a></p></div>`; return; } }
-    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h1 class="h2">Pick a dataset to practise on</h1></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
+    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h1 class="h2">Pick a dataset to practice on</h1></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
   }
   const p = active.pack;
   if (!p.questions.length) { $("view").innerHTML = `<div class="wrap section"><div class="empty">This dataset didn't have columns the question generator could use. You can still write free queries against it from the editor after picking another pack.</div></div>`; return; }
@@ -876,7 +876,7 @@ function chapterHTML(c, inDrawer) {
     <div class="box trap"><h4>Interview trap</h4>${esc(c.trap)}</div>
     <div class="box say"><h4>Say it out loud</h4>${esc(c.say)}</div>
     <div class="actions"><button class="btn ${S.reads[c.id] ? "" : "primary"}" type="button" data-read="${c.id}">${S.reads[c.id] ? "Read ✓" : "Mark as read"}</button></div>
-    ${tries.length && !inDrawer ? `<div><h3 style="font-size:20px;margin:8px 0">Practise it</h3><div class="kag">${tries.map(({ p, q }) => `<div class="kag-item win"><div><h4>${esc(q.title)}</h4><div class="meta">${esc(p.name)} · <span class="lv-${q.level}" style="padding:0 6px;border-radius:4px">${q.level}</span> · ${qState(q.id) === "solved" ? "Solved" : "Not solved yet"}</div></div><button class="btn small" data-tryq="${esc(p.id)}|${esc(q.id)}">Try it</button></div>`).join("")}</div></div>` : ""}
+    ${tries.length && !inDrawer ? `<div><h3 style="font-size:20px;margin:8px 0">Practice it</h3><div class="kag">${tries.map(({ p, q }) => `<div class="kag-item win"><div><h4>${esc(q.title)}</h4><div class="meta">${esc(p.name)} · <span class="lv-${q.level}" style="padding:0 6px;border-radius:4px">${q.level}</span> · ${qState(q.id) === "solved" ? "Solved" : "Not solved yet"}</div></div><button class="btn small" data-tryq="${esc(p.id)}|${esc(q.id)}">Try it</button></div>`).join("")}</div></div>` : ""}
   </article>`;
 }
 async function runGuideExample(button) {
@@ -996,11 +996,11 @@ function renderReady() {
         <div class="meta">${plural(solvedAll, "question")} solved without the answer key · ${plural(S.mocks.length, "mock interview")} taken</div></div></div>
       <div class="panel next">${bar("next_step.sql")}<div class="inner"><h3 style="font-size:22px">Your next step</h3>
         ${weak ? `<p style="margin:0">Your weakest high-priority topic is <strong>${esc(chapter(weak).title)}</strong>. Interviewers lean on it heavily.</p>
-        <div class="actions"><a class="btn" href="#guide-${weak}">Read the chapter (2 min)</a>${nextQ ? `<button class="btn primary" data-tryq="${esc(nextQ.p.id)}|${esc(nextQ.q.id)}">Practise: ${esc(nextQ.q.title)}</button>` : ""}</div>` : `<p style="margin:0">Every concept is mastered. Keep your edge with timed mocks on datasets you haven't seen.</p>`}
+        <div class="actions"><a class="btn" href="#guide-${weak}">Read the chapter (2 min)</a>${nextQ ? `<button class="btn primary" data-tryq="${esc(nextQ.p.id)}|${esc(nextQ.q.id)}">Practice: ${esc(nextQ.q.title)}</button>` : ""}</div>` : `<p style="margin:0">Every concept is mastered. Keep your edge with timed mocks on datasets you haven't seen.</p>`}
         <div class="actions"><a class="btn primary" href="#mock">Take a mock interview</a><button class="btn ghost" id="copyrep" type="button">Copy progress report</button><span class="meta" id="copied"></span></div></div></div>
     </div>
     <div class="panel">${bar("concept_map.db")}<p class="meta" style="margin:12px 16px 0">Mastered means you solved 2 or more questions on it without the answer key. Click a topic to read it.</p>
-      <div class="concepts">${CONCEPTS.map(c => { const s = r.m[c.id], cls = s.solved >= 2 ? "mastered" : s.solved || s.tried ? "practicing" : "new"; return `<a class="concept ${cls}" href="#guide-${c.id}" style="text-decoration:none;color:inherit"><b>${esc(c.title)}</b><span class="st">${cls === "mastered" ? "Mastered" : cls === "practicing" ? `Practising · ${s.solved} solved` : "Not started"}</span></a>`; }).join("")}</div></div>
+      <div class="concepts">${CONCEPTS.map(c => { const s = r.m[c.id], cls = s.solved >= 2 ? "mastered" : s.solved || s.tried ? "practicing" : "new"; return `<a class="concept ${cls}" href="#guide-${c.id}" style="text-decoration:none;color:inherit"><b>${esc(c.title)}</b><span class="st">${cls === "mastered" ? "Mastered" : cls === "practicing" ? `Practicing · ${s.solved} solved` : "Not started"}</span></a>`; }).join("")}</div></div>
     <div class="panel">${bar("interview_day.todo")}<div class="next"><div class="inner todo">
       <ul style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Restate the question and confirm the output grain before typing.</li><li>Ask about NULLs, duplicates and ties.</li><li>Peek at the data with LIMIT 5.</li><li>Build in layers with CTEs, running each one.</li><li>Sanity-check row counts and totals out loud.</li><li>Name the dialect (SQLite here; Postgres, BigQuery or Snowflake at work) and its date functions.</li></ul>${px("clock")}</div></div></div>
     ${S.mocks.length ? `<div><h3 style="font-size:22px;margin-bottom:8px">Mock interview history</h3>${mockHistory()}</div>` : ""}

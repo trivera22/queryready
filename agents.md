@@ -4,12 +4,12 @@ This file is the build log and design rationale for QueryReady, a SQL interview 
 
 ## What the product is
 
-**Problem.** People preparing for data/analytics interviews need to practise SQL the way it's tested: interview-style questions, on unfamiliar but realistic data, under time pressure, with feedback. Existing practice sites use toy tables and generic prompts, and beginners hit a wall without a quick way to learn the concept they're missing.
+**Problem.** People preparing for data/analytics interviews need to practice SQL the way it's tested: interview-style questions, on unfamiliar but realistic data, under time pressure, with feedback. Existing practice sites use toy tables and generic prompts, and beginners hit a wall without a quick way to learn the concept they're missing.
 
 **Solution.** A free, public website where you:
 
 1. **Search any theme** you care about (coffee, NBA, Spotify…) and get **real Kaggle datasets**.
-2. **Practise interview questions** on that data, Easy → Medium → Hard, in a real SQL engine, with automatic grading, hints, solutions and interviewer follow-up questions.
+2. **Practice interview questions** on that data, Easy → Medium → Hard, in a real SQL engine, with automatic grading, hints, solutions and interviewer follow-up questions.
 3. **Learn as you go** from a short, friendly **SQL guide** (16 chapters). Every question links to the chapters it tests, and a wrong answer suggests what to read.
 4. **Take a 25-minute mock interview** (one Easy, one Medium, one Hard question, no solutions, hints cost points) and get a score, hire/no-hire verdict and debrief.
 5. **Track readiness**: a 0–100 score from concept mastery and recent mock scores, a concept map, and a "next step" recommendation.
@@ -36,7 +36,7 @@ packs.js       built-in dataset packs: metadata + 48 hand-written questions (win
 guide.js       guide chapters (window.QR_GUIDE)
 catalog.json   saved index of ~824 popular Kaggle CSV datasets across 120 themes (search fallback)
 data/*.csv     the built-in datasets, cleaned
-vendor/        sql.js (sql-wasm.js + sql-wasm.wasm) and its MIT licence
+vendor/        sql.js (sql-wasm.js + sql-wasm.wasm) and its MIT license
 ```
 
 `app.js` sections, top to bottom: helpers → saved progress → SQL engine/CSV loader → packs → Kaggle client → question generator → run & grade → router → views (Find data, practice workspace, mock interview, guide, readiness).
@@ -61,7 +61,7 @@ Tested on 2026-11-30 from a normal web page (not kaggle.com):
 
 ## Built-in packs (the demo-safe core)
 
-All 8 are **CC0 / public domain** Kaggle datasets (licence shown on each pack):
+All 8 are **CC0 / public domain** Kaggle datasets (license shown on each pack):
 
 | Pack | Kaggle source | Tables |
 |---|---|---|
@@ -103,7 +103,7 @@ This is less creative than hand-written questions, but it's deterministic, free,
 
 ## Guide
 
-16 short chapters (`guide.js`): the interview playbook (how to talk through a question, SQL's order of execution), then SELECT, WHERE, ORDER BY/LIMIT, NULL, aggregates, GROUP BY, HAVING, DISTINCT, CASE, JOINs, subqueries, CTEs, window functions, dates, text. Each has a one-line gist, a short explanation, a runnable example against the built-in data, an **interview trap**, and a **"say it out loud"** line. Chapters open as a side drawer from any question (so you don't lose your place) and also live in their own **Guide** tab with "practise it" links. Tone is deliberately short and friendly, not a textbook.
+16 short chapters (`guide.js`): the interview playbook (how to talk through a question, SQL's order of execution), then SELECT, WHERE, ORDER BY/LIMIT, NULL, aggregates, GROUP BY, HAVING, DISTINCT, CASE, JOINs, subqueries, CTEs, window functions, dates, text. Each has a one-line gist, a short explanation, a runnable example against the built-in data, an **interview trap**, and a **"say it out loud"** line. Chapters open as a side drawer from any question (so you don't lose your place) and also live in their own **Guide** tab with "practice it" links. Tone is deliberately short and friendly, not a textbook.
 
 ## Mock interview and readiness scoring
 
@@ -127,7 +127,7 @@ Tanner supplied two images: espresso-brown waves in wine, rust and amber with a 
   2. *What the 48 questions test*: how often each concept appears across the built-in questions, with each bar linking to its guide chapter.
 - **Readiness dial:** a 24-segment pixel ring (`dial()`) plus a 20-cell meter instead of a plain progress bar.
 - **Type:** Space Mono for headings (retro terminal feel), IBM Plex Sans for reading text (legible at length), JetBrains Mono for code, and Silkscreen for tiny pixel labels (difficulty tags, guide box labels). All are free Google Fonts with system fallbacks.
-- **Texture:** a faint SVG noise grain over the backgrounds so flat colour areas feel printed rather than digital.
+- **Texture:** a faint SVG noise grain over the backgrounds so flat color areas feel printed rather than digital.
 
 ## Site review (2026-11-30)
 
@@ -165,7 +165,7 @@ python3 -m http.server 8000
 ## Ideas not built yet
 
 - Cross-device progress (needs accounts + a database, e.g. Supabase).
-- More dialects (Postgres via PGlite) so users can practise the syntax their target company uses.
+- More dialects (Postgres via PGlite) so users can practice the syntax their target company uses.
 - Optional AI-written questions behind a user-supplied API key.
 - Company-style question sets ("product analytics", "marketing", "finance").
 - Analytics events for the course experiments (A/B test hint timing, guide prompts).

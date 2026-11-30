@@ -42,7 +42,7 @@ window.QR_GUIDE = [
   example: `SELECT COUNT(*) AS pokemon,\n       ROUND(AVG(speed), 1) AS avg_speed,\n       MAX(attack) AS max_attack\nFROM pokemon;`,
   trap: "Averaging an average. The mean of per-group means is not the overall mean unless the groups are the same size.",
   say: "\"I'll multiply by 100.0 so SQLite doesn't do integer division.\"" },
-{ id: "group", n: "6", title: "GROUP BY", gist: "Sort rows into buckets, then summarise each bucket.",
+{ id: "group", n: "6", title: "GROUP BY", gist: "Sort rows into buckets, then summarize each bucket.",
   body: `<p><code>GROUP BY col</code> makes one output row per distinct value of col. Every column in SELECT must either be in the GROUP BY or be inside an aggregate.</p>
 <p>You can group by several columns (one row per combination), or by an expression like <code>strftime('%Y', date)</code>.</p>`,
   example: `SELECT generation, type_1, COUNT(*) AS n\nFROM pokemon\nGROUP BY generation, type_1\nORDER BY generation, n DESC;`,
@@ -96,7 +96,7 @@ window.QR_GUIDE = [
   say: "\"If there's a tie for first, do you want both rows? That decides ROW_NUMBER versus RANK.\"" },
 { id: "dates", examplePack: "coffee", n: "14", title: "Dates & times", gist: "SQLite stores dates as text, so format and compare carefully.",
   body: `<p>In SQLite, dates are usually text like <code>'2024-03-01'</code>. ISO format sorts correctly as text, so <code>date &gt;= '2024-01-01'</code> just works.</p>
-<p><code>strftime(fmt, date)</code> pulls out parts: <code>'%Y'</code> year, <code>'%m'</code> month, <code>'%Y-%m'</code> year-month, <code>'%H'</code> hour, <code>'%w'</code> weekday (0 = Sunday). It returns text, so <code>CAST(... AS INTEGER)</code> when you need a number. <code>date(d, '+7 days')</code> does date maths.</p>
+<p><code>strftime(fmt, date)</code> pulls out parts: <code>'%Y'</code> year, <code>'%m'</code> month, <code>'%Y-%m'</code> year-month, <code>'%H'</code> hour, <code>'%w'</code> weekday (0 = Sunday). It returns text, so <code>CAST(... AS INTEGER)</code> when you need a number. <code>date(d, '+7 days')</code> does date math.</p>
 <p>Other databases spell these differently (<code>EXTRACT</code>, <code>DATE_TRUNC</code>), so say which dialect you're writing.</p>`,
   example: `SELECT strftime('%Y-%m', sale_date) AS month,\n       COUNT(*) AS sales\nFROM coffee_sales\nGROUP BY month\nORDER BY month;`,
   trap: "Grouping by month number alone across multiple years merges March 2024 with March 2025.",

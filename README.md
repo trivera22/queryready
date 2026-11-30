@@ -1,6 +1,6 @@
 # QueryReady
 
-Practise SQL interviews on real Kaggle data, in your browser.
+Practice SQL interviews on real Kaggle data, in your browser.
 
 **Live site:** https://trivera22.github.io/queryready/
 

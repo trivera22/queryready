@@ -12,7 +12,7 @@ window.QR_PACKS = [
   "tables": [
    {
     "name": "coffee_sales",
-    "note": "One row per drink sold. amount is in UAH. customer_card is an anonymised card id (NULL for cash)."
+    "note": "One row per drink sold. amount is in UAH. customer_card is an anonymized card id (NULL for cash)."
    }
   ],
   "questions": [

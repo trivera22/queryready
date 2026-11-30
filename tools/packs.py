@@ -9,7 +9,7 @@ pack(id="coffee", name="Coffee Shop Sales", emoji="☕", theme="Retail · Food &
   keywords="coffee cafe cafe sales retail food drink beverage shop starbucks latte espresso transactions revenue",
   kaggle="ihelon/coffee-sales", author="Yaroslav Isaienkov", license="CC0: Public Domain",
   blurb="Every sale from a vending-style coffee machine in Ukraine, March 2024 to March 2025.",
-  tables=[dict(name="coffee_sales", note="One row per drink sold. amount is in UAH. customer_card is an anonymised card id (NULL for cash).")],
+  tables=[dict(name="coffee_sales", note="One row per drink sold. amount is in UAH. customer_card is an anonymized card id (NULL for cash).")],
   questions=[
   Q("coffee-1","Menu best-sellers","Easy",["group","agg","order"],
     "<p>Product wants to know which drinks sell the most. Return each <code>coffee_name</code> with the number of cups sold, most popular first.</p>",
