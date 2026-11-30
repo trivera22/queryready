@@ -58,9 +58,44 @@ const KEY = "queryready-v1";
 const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], custom: {} });
 let S = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) S = Object.assign(blank(), s); } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let saveWarned = false;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) {
+    // Browser storage is full (or blocked). Say so once instead of silently losing progress.
+    if (!saveWarned) { saveWarned = true; storageNotice("Your browser's storage is full, so new progress isn't being saved. Remove a loaded dataset under “Your loaded datasets” on Find data to free space."); }
+  }
+}
+function storageNotice(msg) {
+  let b = $("notice");
+  if (!b) { b = document.createElement("div"); b.id = "notice"; b.className = "wrap"; b.style.paddingTop = "12px"; $("view").before(b); }
+  b.hidden = false; b.innerHTML = `<div class="err" role="alert">${esc(msg)} <button type="button" class="btn small" id="dismissnote">OK</button></div>`;
+  $("dismissnote").onclick = () => { b.hidden = true; b.innerHTML = ""; };
+}
 function qs(id) { return S.q[id] || (S.q[id] = { attempts: 0, hint: false, revealed: false, solved: false, concepts: [] }); }
-function saveCsv(packId, tables) { try { localStorage.setItem("qr-csv-" + packId, JSON.stringify(tables)); return true; } catch (e) { return false; } }
+// Browsers give a site about 5 MB of localStorage. Keep loaded CSVs under ~3 MB in total
+// so there is always room left for progress, and report why a dataset wasn't kept.
+const CSV_BUDGET = 3e6;
+function csvBytesStored(except) {
+  let n = 0;
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("qr-csv-") && k !== "qr-csv-" + except) n += (localStorage.getItem(k) || "").length; } } catch (e) {}
+  return n;
+}
+function saveCsv(packId, tables) {
+  const data = JSON.stringify(tables);
+  if (data.length > CSV_BUDGET) return "big";
+  if (csvBytesStored(packId) + data.length > CSV_BUDGET) return "full";
+  try { localStorage.setItem("qr-csv-" + packId, data); return "ok"; } catch (e) { return "full"; }
+}
+function savedNote(p) {
+  const sv = p.saved || (p.savedLocally === false ? "big" : "ok");
+  if (p.builtin || sv === "ok") return "";
+  const mb = p.sizeMB ? ` (${p.sizeMB} MB)` : "";
+  const why = sv === "big" ? `This dataset${mb} is too big to keep in your browser` : `Your browser's storage for loaded datasets is full`;
+  const after = p.kaggle ? "It will re-download from Kaggle the next time you open it." : "You can practise now, but after you close or reload the page you'll need to drop the CSV in again.";
+  const fix = sv === "full" ? " Removing an older dataset on Find data frees space." : "";
+  return `${why}. ${after}${fix} Your progress on its questions is still saved.`;
+}
 function loadCsv(packId) { try { return JSON.parse(localStorage.getItem("qr-csv-" + packId)); } catch (e) { return null; } }
 
 /* ---------- SQL engine ---------- */
@@ -138,7 +173,7 @@ async function openPack(pack, csvTables) {
     if (pack.builtin) tablesCsv = await Promise.all(pack.tables.map(async t => ({ name: t.name, note: t.note, csv: await (await fetch(`data/${t.name}.csv`)).text() })));
     else tablesCsv = loadCsv(pack.id);
     if (!tablesCsv && pack.kaggle) { const got = await fetchKaggleTables(pack.kaggle, pack.files); tablesCsv = got.tables; }
-    if (!tablesCsv) throw new Error("This upload wasn't saved in this browser. Drop the CSV in again from the Find data page.");
+    if (!tablesCsv) throw new Error(`“${pack.name}” was too big to keep in this browser, so its data is gone after a reload. Drop the CSV in again on Find data to keep practising; your progress on its questions was kept.`);
   }
   if (db) db.close();
   db = new SQL.Database();
@@ -449,6 +484,7 @@ function packCard(p) {
     <div class="meta">${esc(p.theme || "Your dataset")}${p.kaggle ? ` · <a href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle ↗</a>` : ""}</div>
     <p style="font-size:14.5px;margin:0">${esc(p.blurb || "")}</p>
     <div class="meta">${p.tables.map(t => `<code>${esc(t.name)}</code>`).join(" ")}</div>
+    ${savedNote(p) ? `<div class="meta">⚠ Not saved in this browser${p.kaggle ? ", re-downloads on open" : ""}.</div>` : ""}
     <div class="levelbar">${lv.map(([l, n]) => `<span class="lv-${l}">${n} ${l}</span>`).join("")}</div>
     <div class="row"><button class="btn primary small" data-open="${esc(p.id)}">${solved ? `Continue · ${solved}/${p.questions.length} solved` : "Start practising"}</button>${p.builtin ? "" : `<button class="btn ghost small" data-forget="${esc(p.id)}">Remove</button>`}</div></div></article>`;
 }
@@ -524,7 +560,9 @@ async function createCustomPack(meta, tables) {
   tmp.close();
   const pack = Object.assign({ id, questions, tables: metas.map(m => ({ name: m.name, note: (tables.find(t => t.name === m.name).note || "") + (m.truncated ? ` Only the first 60,000 of ${m.truncated.toLocaleString()} rows were loaded.` : "") })) }, meta);
   S.custom[id] = pack;
-  pack.savedLocally = saveCsv(id, tables.map(t => ({ name: t.name, note: t.note, csv: t.csv })));
+  const rows = tables.map(t => ({ name: t.name, note: t.note, csv: t.csv }));
+  pack.saved = saveCsv(id, rows);
+  if (pack.saved !== "ok") pack.sizeMB = (JSON.stringify(rows).length / 1e6).toFixed(1);
   save();
   await openPack(pack, tables);
   return pack;
@@ -643,7 +681,7 @@ function qState(id) { const s = S.q[id]; if (!s || !s.attempts) return "none"; i
 async function renderPractice() {
   if (!active) {
     const p = S.packId && packById(S.packId);
-    if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn" href="#find">Choose another dataset</a></p></div>`; return; } }
+    if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn primary" href="#find">Go to Find data</a></p></div>`; return; } }
     else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h1 class="h2">Pick a dataset to practise on</h1></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
   }
   const p = active.pack;
@@ -656,6 +694,7 @@ async function renderPractice() {
       ${p.kaggle ? `<a class="meta" href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle: ${esc(p.kaggle)} ↗</a>` : ""}${p.license ? `<span class="meta">${esc(p.license)}</span>` : ""}
       <a class="btn small" href="#find">Change dataset</a><a class="btn small primary" href="#mock">Mock interview</a></div>
       <div class="qrail" id="rail">${sorted.map((x, j) => `<button type="button" data-i="${j}" data-state="${qState(x.id)}" aria-current="${j === i}" title="${esc(x.title)}"><span class="dot"></span>${x.level[0]}${j + 1}</button>`).join("")}</div>
+      ${savedNote(p) ? `<div class="callout" role="note" style="margin:0 16px 12px"><strong>Heads up:</strong> ${esc(savedNote(p))}</div>` : ""}
       ${p.questions.some(x => x.generated) ? `<p class="meta" style="padding:0 16px 12px;margin:0">Questions for this dataset were generated from its columns and checked against the data.</p>` : ""}</div>
     <section class="panel q" id="qpanel"></section>
     <section class="panel results" id="results" aria-live="polite"></section>
@@ -819,7 +858,18 @@ function openDrawer(id) {
   d.querySelector("[data-read]").focus();
 }
 function closeDrawer() { const d = $("drawer"); if (!d) return; const o = d._opener; d.remove(); if (o && document.contains(o)) o.focus(); }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+document.addEventListener("keydown", e => {
+  const d = $("drawer"); if (!d) return;
+  if (e.key === "Escape") return closeDrawer();
+  if (e.key !== "Tab") return;
+  // Keep keyboard focus inside the open drawer: wrap from the last control to the first and back.
+  const f = [...d.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 /* ---------- Readiness ---------- */
 const PRIORITY = ["group", "join", "where", "agg", "having", "null", "case", "window", "cte", "subquery", "order", "distinct", "dates", "strings", "select"];

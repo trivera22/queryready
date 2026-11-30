@@ -137,6 +137,9 @@ A full pass at 1280px, 390px and 320px wide, with automated accessibility checks
 - Keyboard: closing the field-guide drawer returns focus to the button that opened it, and the drawer is marked `aria-modal`.
 - Phones: the top nav is one sideways-scrolling row instead of three stacked rows. The 16-chapter contents list is a sideways strip, so the chapter is visible without scrolling past the list, and the current item scrolls into view. The concept-map note no longer collides with its title bar, and the checklist's clock icon hides on narrow screens.
 
+- Storage (added after the review, at Tanner's request): browsers give a site about 5 MB of localStorage. Loaded datasets are only kept if all of them together stay under 3 MB, so there is always room for progress. A dataset that is too big, or doesn't fit, gets a "Heads up" note in the practice view and a "Not saved in this browser" line on its card. Kaggle datasets just re-download next time, and uploads ask you to drop the CSV in again. If progress itself ever fails to save, a one-time banner says storage is full and how to free it.
+- Drawer focus trap (also requested): while the field-guide drawer is open, Tab and Shift+Tab cycle only through its controls.
+
 ## Decisions log
 
 | Date | Decision | Why |
