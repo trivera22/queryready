@@ -70,6 +70,7 @@ nav.tabs a[aria-current="page"] { color: var(--accent-ink); background: var(--ac
 .searchbox input { flex: 1 1 260px; font-size: 17px; padding: 12px 14px; border-radius: 8px; border: 2px solid transparent; background: #fff; color: #0b0d14; }
 .searchbox button { padding: 12px 20px; border-radius: 8px; border: 2px solid #fff; background: transparent; color: #fff; font-weight: 700; }
 :root[data-theme="dark"] .searchbox button { color: var(--accent-ink); border-color: var(--accent-ink); }
+.sstatus { margin-top: 10px; font-size: 15px; font-weight: 600; min-height: 1.4em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .chips button { border: 1px solid rgba(255, 255, 255, .45); background: rgba(255, 255, 255, .1); color: inherit; border-radius: 999px; padding: 3px 12px; font-size: 14px; }
 .chips button:hover { background: rgba(255, 255, 255, .22); }
@@ -218,3 +219,4 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 footer .wrap { padding-block: 18px 28px; display: flex; flex-wrap: wrap; gap: 6px 20px; }
 @media (max-width: 600px) { table.grid { font-size: 13px; } table.grid th, table.grid td { padding: 6px 6px; } .q { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#kagsec { scroll-margin-top: 80px; }

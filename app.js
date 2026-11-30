@@ -341,7 +341,8 @@ function renderFind() {
     <div>
       <h1>Practise SQL interviews on real Kaggle data.</h1>
       <p class="lede">Search any theme you care about. Pick a real dataset, then work through interview-style questions from easy to hard, run a timed mock interview, and track how ready you are.</p>
-      <form class="searchbox" id="sform" role="search"><input id="sq" type="search" placeholder="Try “coffee”, “nba”, “spotify”, “airbnb”…" aria-label="Search themes" value="${esc(lastSearch.q)}"><button type="submit">Search Kaggle</button></form>
+      <form class="searchbox" id="sform" role="search"><input id="sq" type="search" placeholder="Try “coffee”, “nba”, “spotify”, “airbnb”…" aria-label="Search themes" value="${esc(lastSearch.q)}"><button type="submit" id="sbtn">Search Kaggle</button></form>
+      <div class="sstatus" id="sstatus" role="status" aria-live="polite"></div>
       <div class="chips">${THEMES.map(t => `<button type="button" data-theme-q="${t}">${t}</button>`).join("")}</div>
     </div>
     <div class="howto"><strong>How it works</strong><ol>
@@ -350,13 +351,13 @@ function renderFind() {
       <li>Stuck? Every question links to a short chapter of the field guide.</li>
       <li>Take a 25-minute mock interview and watch your readiness score climb.</li></ol></div>
   </div></section>
-  <section class="wrap section" id="libsec">
-    <div class="sec-head"><h2 id="libtitle">Ready-to-practise packs</h2><span class="sub">Real Kaggle datasets with hand-written, verified interview questions</span></div>
-    <div class="grid-cards" id="libgrid"></div>
-  </section>
   <section class="wrap section" id="kagsec" ${lastSearch.kag ? "" : "hidden"}>
     <div class="sec-head"><h2>From Kaggle</h2><span class="sub" id="kagnote"></span></div>
     <div class="kag" id="kaglist"></div>
+  </section>
+  <section class="wrap section" id="libsec">
+    <div class="sec-head"><h2 id="libtitle">Ready-to-practise packs</h2><span class="sub">Real Kaggle datasets with hand-written, verified interview questions</span></div>
+    <div class="grid-cards" id="libgrid"></div>
   </section>
   <section class="wrap section">
     <div class="sec-head"><h2>Bring your own CSV</h2><span class="sub">Downloaded something from Kaggle by hand? Drop it here.</span></div>
@@ -368,7 +369,6 @@ function renderFind() {
   if (lastSearch.kag) renderKag(lastSearch.kag);
   $("sform").onsubmit = e => { e.preventDefault(); doSearch($("sq").value.trim()); };
   $("view").querySelectorAll("[data-theme-q]").forEach(b => b.onclick = () => { $("sq").value = b.dataset.themeQ; doSearch(b.dataset.themeQ); });
-  $("view").addEventListener("click", onPackClick);
   wireDrop();
 }
 function packCard(p) {
@@ -390,16 +390,26 @@ function renderLib(q) {
   const ranked = builtins.map(p => [scorePack(p, q), p]).sort((a, b) => b[0] - a[0]);
   const hits = ranked.filter(x => x[0] > 0).map(x => x[1]);
   const show = q && hits.length ? hits : builtins;
-  $("libtitle").textContent = q && hits.length ? `Packs matching “${q}”` : "Ready-to-practise packs";
+  $("libtitle").textContent = q && hits.length ? `Ready-made packs matching “${q}”` : q ? "Ready-made packs (none match, browse them all)" : "Ready-to-practise packs";
   $("libgrid").innerHTML = show.map(packCard).join("");
 }
+let searchSeq = 0;
 async function doSearch(q) {
+  const say = m => { const el = $("sstatus"); if (el) el.textContent = m; };
+  if (!q) { say("Type a theme first, like “coffee” or “nba”."); $("sq").focus(); return; }
+  const seq = ++searchSeq;
   lastSearch.q = q; renderLib(q);
-  if (!q) return;
+  const btn = $("sbtn"); if (btn) { btn.disabled = true; btn.textContent = "Searching…"; }
+  say(`Searching Kaggle for “${q}”…`);
   $("kagsec").hidden = false; $("kaglist").innerHTML = `<div class="status">Searching Kaggle for “${esc(q)}”…</div>`; $("kagnote").textContent = "";
-  const r = await kaggleSearch(q);
+  $("kagsec").scrollIntoView({ behavior: "smooth", block: "start" });
+  let r;
+  try { r = await kaggleSearch(q); } catch (err) { r = { live: false, error: err.message || String(err), items: [] }; }
+  if (seq !== searchSeq || !$("kaglist")) return;
+  if (btn) { btn.disabled = false; btn.textContent = "Search Kaggle"; }
   lastSearch.kag = Object.assign({ q }, r);
   renderKag(lastSearch.kag);
+  say(r.items.length ? `${r.items.length} Kaggle dataset${r.items.length === 1 ? "" : "s"} for “${q}” below${r.live ? "" : " (from the saved index)"}.` : `No Kaggle CSV datasets found for “${q}”.`);
 }
 function renderKag(r) {
   $("kagnote").innerHTML = r.live ? `Live results, most-voted first · <a href="${KAGGLE}/datasets?search=${encodeURIComponent(r.q)}&fileType=csv" target="_blank" rel="noopener">see all on Kaggle ↗</a>` : `Kaggle didn't answer (${esc(r.error)}). Showing matches from a saved index of ~800 popular Kaggle datasets.`;
@@ -410,6 +420,7 @@ function renderKag(r) {
     <div><button class="btn primary small" data-kag="${esc(d.ref)}" data-title="${esc(d.title)}">Load &amp; practise</button></div>
     <div class="status" data-kstat="${esc(d.ref)}" hidden></div></div>`).join("");
 }
+document.addEventListener("click", e => { if ($("view").contains(e.target)) onPackClick(e); });
 async function onPackClick(e) {
   const o = e.target.closest("[data-open]"); if (o) { await openAndGo(packById(o.dataset.open)); return; }
   const f = e.target.closest("[data-forget]"); if (f) { delete S.custom[f.dataset.forget]; try { localStorage.removeItem("qr-csv-" + f.dataset.forget); } catch (_) {} save(); renderFind(); return; }
@@ -560,7 +571,7 @@ async function renderPractice() {
   if (!active) {
     const p = S.packId && packById(S.packId);
     if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn" href="#find">Choose another dataset</a></p></div>`; return; } }
-    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h2>Pick a dataset to practise on</h2></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; $("view").addEventListener("click", onPackClick); return; }
+    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h2>Pick a dataset to practise on</h2></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
   }
   const p = active.pack;
   if (!p.questions.length) { $("view").innerHTML = `<div class="wrap section"><div class="empty">This dataset didn't have columns the question generator could use. You can still write free queries against it from the editor after picking another pack.</div></div>`; return; }
