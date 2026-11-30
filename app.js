@@ -864,7 +864,7 @@ function chapterHTML(c, inDrawer) {
     <div class="chapter-head"><div><div class="meta">${c.n === "0" ? "Getting started" : `Chapter ${c.n} of ${GUIDE.length - 1}`}</div>
     ${inDrawer ? `<h2 tabindex="-1" id="drawer-title">${esc(c.title)}</h2>` : `<h1 class="h2">${esc(c.title)}</h1>`}<p class="gist">${esc(c.gist)}</p></div>${px(spr)}</div>
     <div class="body">${c.body}</div>
-    <div><h3>SQL example</h3><p class="meta">Dataset: ${esc(examplePack.name)}</p><pre class="code">${esc(c.example)}</pre>
+    <div class="guide-example"><div><h3>SQL example</h3><p class="meta">Dataset: ${esc(examplePack.name)}</p></div><pre class="code">${esc(c.example)}</pre>
       <button class="btn small" type="button" data-example="${c.id}">Run example</button>
       <div class="results" data-example-result aria-live="polite"></div>
     </div>
@@ -878,6 +878,7 @@ async function runGuideExample(button) {
   const c = chapter(button.dataset.example);
   const host = button.nextElementSibling;
   button.disabled = true;
+  host.classList.remove("panel");
   host.textContent = "Running example…";
   let exampleDb;
   try {
@@ -889,6 +890,7 @@ async function runGuideExample(button) {
     const { res, error } = execOn(exampleDb, c.example);
     if (error) throw new Error(error);
     renderResult(res, "Example output", null, host);
+    host.classList.add("panel");
   } catch (err) {
     host.innerHTML = `<div class="err">${esc(err.message)}</div>`;
   } finally {

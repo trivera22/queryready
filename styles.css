@@ -241,12 +241,15 @@ aside.side { display: grid; gap: 12px; position: sticky; top: 78px; max-height: 
 .toc a .n { opacity: .7; font: 12px var(--mono); padding-top: 3px; width: 18px; }
 .toc a .read { margin-left: auto; color: #3f6b26; font-weight: 700; }
 .toc a[aria-current="true"] .read { color: var(--ok); }
-.chapter-win .inner { padding: 20px 24px 24px; }
+.chapter-win > .inner { padding: 20px 24px 24px; }
 .chapter { display: grid; gap: 14px; max-width: 760px; }
 .chapter h2, .chapter h1 { font-size: clamp(28px, 4vw, 40px); }
 .chapter .gist { font-size: 19px; color: var(--rust-2); font-weight: 500; }
 .chapter .body { font-size: 16.5px; }
 .chapter .body li { margin-bottom: 4px; }
+.guide-example { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.guide-example > .btn { justify-self: start; }
+.guide-example > .results:empty { display: none; }
 .chapter-head { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 16px; align-items: start; }
 .chapter-head svg { width: 64px; height: 64px; }
 .box { border: 2px solid var(--line-dark); border-radius: 4px; padding: 10px 14px; }
