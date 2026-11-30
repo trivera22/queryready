@@ -24,8 +24,18 @@ const SPRITES = {
   clock: ["...oooooo...", "..ollllllo..", ".ollllolllo.", "olllllollllo", "olllllollllo", "olllllooooo.", "ollllllllllo", "olllllllllll", ".ollllllllo.", "..ollllllo..", "...oooooo..."],
   book: ["oooooo.oooooo", "olllloooollllo", "olwwlloollwwlo", "ollllloollllo", "olwwwlloollwlo", "ollllloollllo", "olwwlloollwwlo", "ollllloollllo", "oooooooooooooo"],
   trophy: ["oooooooooo", "oyyyyyyyyo", "oyylyyyyyo", "oyylyyyyyo", ".oyyyyyyo.", "..oyyyyo..", "...oyyo...", "...oyyo...", "..oooooo..", "..orrrro..", "..oooooo.."],
-  bulb: ["...oooo...", "..oyyyyo..", ".oyylyyyo.", ".oylyyyyo.", ".oyyyyyyo.", "..oyyyyo..", "...oaao...", "...oooo...", "...oaao...", "....oo...."]
+  bulb: ["...oooo...", "..oyyyyo..", ".oyylyyyo.", ".oylyyyyo.", ".oyyyyyyo.", "..oyyyyo..", "...oaao...", "...oooo...", "...oaao...", "....oo...."],
+  coffee: ["...A...A......", "....A...A.....", "...A...A......", "ooooooooooo...", "owwwwwwwwwo...", "olllllllllooo.", "olrrrrrrrrlo.o", "olllllllllo..o", "olllllllllooo.", ".ollllllllo...", "..oooooooo....", "oaaaaaaaaaaao.", ".ooooooooooo.."],
+  pizza: ["oooooooooooooo", "oAAAAAAAAAAAAo", "oyyyyyyyyyyyyo", ".oyrryyyyyyyo.", ".oyrryyyyrryo.", "..oyyyyyyrro..", "..oyyrryyyyo..", "...oyrryyyo...", "...oyyyyyyo...", "....oyyyyo....", ".....oyyo.....", "......oo......"],
+  tv: ["...o....o.....", "....o..o......", ".....oo.......", "oooooooooooooo", "owwwwwwwwwwwwo", "owwwwlwwwwwwwo", "owwwwllwwwwwwo", "owwwwlllwwwwwo", "owwwwllwwwwwwo", "owwwwlwwwwwwwo", "owwwwwwwwwwwwo", "oooooooooooooo", "...oo....oo..."],
+  ball: ["....oooo....", "..oorrrroo..", ".orrlrrrrro.", ".orlrrrrrro.", "orrrooooorro", "ooooollloooo", "olllolllollo", "olllooooollo", ".ollllllllo.", "..oolllloo..", "....oooo...."],
+  smile: ["....oooo....", "..ooyyyyoo..", ".oyyyyyyyyo.", ".oyyoyyoyyo.", "oyyyoyyoyyyo", "oyyyyyyyyyyo", "oyoyyyyyyoyo", "oyyoyyyyoyyo", ".oyyooooyyo.", ".oyyyyyyyyo.", "..ooyyyyoo..", "....oooo...."],
+  rocket: [".....oo.....", "....ollo....", "...ollllo...", "...olwwlo...", "...olwwlo...", "...ollllo...", "...ollllo...", "..oolllloo..", ".orolllloro.", ".orooooooro.", "....aAAa....", ".....aa....."],
+  medal: ["owwo....orro", ".owwo..orro.", "..owwoorro..", "...owworo...", "....oooo....", "...oyyyyo...", "..oyylyyyo..", ".oyylyyyyyo.", ".oyyyyAyyyo.", ".oyyyAAyyyo.", "..oyyyAyyo..", "...oyyyyo...", "....oooo...."],
+  clap: ["oooooooooooo", "olwwllwwllwo", "oooooooooooo", "owwwwwwwwwwo", "owllllwwwwwo", "owwwwwwwwwwo", "owlllllllwwo", "owwwwwwwwwwo", "owllllwwwwwo", "owwwwwwwwwwo", "oooooooooooo"]
 };
+const PACK_ICON = { coffee: ["coffee", "Coffee cup"], pizza: ["pizza", "Pizza slice"], netflix: ["tv", "TV"], pokemon: ["ball", "Capture ball"], happiness: ["smile", "Smiley face"], unicorns: ["rocket", "Rocket"], olympics: ["medal", "Medal"], movies: ["clap", "Clapperboard"] };
+function packIcon(p) { const [n, t] = PACK_ICON[p.id] || ["db", "Database"]; return px(n, t); }
 function px(name, title) {
   const rows = SPRITES[name], w = Math.max(...rows.map(r => r.length)), h = rows.length;
   let rects = "";
@@ -427,7 +437,7 @@ function conceptInfo() {
 function packCard(p) {
   const lv = LEVELS.map(l => [l, p.questions.filter(q => q.level === l).length]).filter(x => x[1]);
   const solved = p.questions.filter(q => S.q[q.id] && S.q[q.id].solved && !S.q[q.id].revealed).length;
-  return `<article class="card">${bar(esc(p.tables[0].name) + ".csv")}<div class="body"><h3>${esc(p.name)}</h3>
+  return `<article class="card">${bar(esc(p.tables[0].name) + ".csv")}<div class="body"><div class="card-title">${packIcon(p)}<h3>${esc(p.name)}</h3></div>
     <div class="meta">${esc(p.theme || "Your dataset")}${p.kaggle ? ` · <a href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle ↗</a>` : ""}</div>
     <p style="font-size:14.5px;margin:0">${esc(p.blurb || "")}</p>
     <div class="meta">${p.tables.map(t => `<code>${esc(t.name)}</code>`).join(" ")}</div>
@@ -634,7 +644,7 @@ async function renderPractice() {
   let i = Math.min(S.cur[p.id] || 0, sorted.length - 1);
   const q = sorted[i];
   $("view").innerHTML = `<div class="wrap ws"><main>
-    <div class="panel">${bar("dataset.info")}<div class="pack-head"><h2>${esc(p.name)}</h2>
+    <div class="panel">${bar("dataset.info")}<div class="pack-head"><h2 class="with-icon">${packIcon(p)}${esc(p.name)}</h2>
       ${p.kaggle ? `<a class="meta" href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle: ${esc(p.kaggle)} ↗</a>` : ""}${p.license ? `<span class="meta">${esc(p.license)}</span>` : ""}
       <a class="btn small" href="#find">Change dataset</a><a class="btn small primary" href="#mock">Mock interview</a></div>
       <div class="qrail" id="rail">${sorted.map((x, j) => `<button type="button" data-i="${j}" data-state="${qState(x.id)}" aria-current="${j === i}" title="${esc(x.title)}"><span class="dot"></span>${x.level[0]}${j + 1}</button>`).join("")}</div>
