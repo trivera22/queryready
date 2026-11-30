@@ -192,7 +192,9 @@ function profile(dbx, meta) {
     const vals = sample.length ? sample[0].values.map(v => v[0]) : [];
     const isDate = c.type === "TEXT" && vals.length > 0 && vals.every(v => /^\d{4}-\d{2}-\d{2}/.test(v));
     const idLike = /(^id$|_id$|^id_|_no$|^no$|number$|_code$|^code$|zip|postal|phone|lat|lon|^index$|^unnamed)/.test(c.name);
-    return { name: c.name, type: c.type, distinct: r[0], nulls: r[1] || 0, maxLen: r[2] || 0, isDate, idLike, n };
+    // Row numbers and keys make poor measures: unnamed columns, or integers that are unique on every row
+    const rowKey = /^col_\d+$/.test(c.name) || (c.type === "INTEGER" && r[0] === n && n > 20);
+    return { name: c.name, type: c.type, distinct: r[0], nulls: r[1] || 0, maxLen: r[2] || 0, isDate, idLike: idLike || rowKey, n };
   });
 }
 function roles(P, n, dep) {
