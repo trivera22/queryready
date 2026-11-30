@@ -112,6 +112,22 @@ This is less creative than hand-written questions, but it's deterministic, free,
 
 These weights are product guesses, good candidates for the course's survey / A/B testing work (e.g. does showing the field guide link after a miss raise second-attempt success?).
 
+## Visual design (from Tanner's two reference images)
+
+Tanner supplied two images: espresso-brown waves in wine, rust and amber with a thin amber line, and the same waves with cream retro "query.sql" windows, a pixel-art amber database, a `>|` prompt and a pixel cursor. The whole site is themed from them so it feels made by a person, not generated.
+
+- **Palette, sampled from the art:** espresso `#261817` page, wine `#5f2731`, rust `#b8532e`, amber `#e39a48`, cream `#f6e3c1` and near-black `#1b0f0f` outlines. The site uses one fixed dark palette with no light/dark switch, because the art only works on the espresso background. Body text is cream on espresso or dark ink on cream, both well above WCAG AA contrast.
+- **Hero:** Tanner's own second image, converted to WebP (`art/hero.webp`, with `art/hero-crop.webp` for phones), so the first screen is literally his art.
+- **Retro windows everywhere:** cards, panels, the editor and results look like the windows in the art. Each has a cream face, a 2px dark border, a hard offset shadow and a title bar with three rings and a file name (`question.md`, `results.csv`, `schema.db`, `scorecard.txt` and so on). The file names double as a small joke about what each panel holds.
+- **Pixel sprites:** small icons (database, magnifier, terminal, clock, book, trophy, bulb) are drawn in code as SVG rectangles from text grids in `app.js` (`SPRITES` + `px()`). There are no image files, they stay crisp at any size, and they match the pixel database in the art. Each field-guide chapter has its own sprite.
+- **Waves:** `waves()` draws SVG hills in wine and rust with the amber line, used as section dividers on the home page, echoing the first image.
+- **Two infographics on the home page, both built from real data in the app, not decoration:**
+  1. *SQL doesn't run top to bottom*: the logical order of execution (FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT) shown on an actual coffee-pack query, with log-scale bars of rows left after each step (3,636 → 3,547 → 8 → 3 → 1). It teaches the most common interview trap visually.
+  2. *What the 48 questions test*: how often each concept appears across the built-in questions, with each bar linking to its guide chapter.
+- **Readiness dial:** a 24-segment pixel ring (`dial()`) plus a 20-cell meter instead of a plain progress bar.
+- **Type:** Space Mono for headings (retro terminal feel), IBM Plex Sans for reading text (legible at length), JetBrains Mono for code, and Silkscreen for tiny pixel labels (difficulty tags, guide box labels). All are free Google Fonts with system fallbacks.
+- **Texture:** a faint SVG noise grain over the backgrounds so flat colour areas feel printed rather than digital.
+
 ## Decisions log
 
 | Date | Decision | Why |
@@ -123,6 +139,7 @@ These weights are product guesses, good candidates for the course's survey / A/B
 | 2026-11-30 | Code-generated questions for other datasets, validated by execution | "Works without Claude"; validation guarantees correct answer keys. |
 | 2026-11-30 | Progress in localStorage, no accounts | Least effort, no privacy/security burden. Cross-device sync is a possible later feature. |
 | 2026-11-30 | Vendor sql.js instead of a CDN | One less thing that can break during a demo. |
+| 2026-11-30 | Redesign around Tanner's art: retro windows, pixel sprites in code, waves, two data infographics | Matches his brand images; inline SVG means no extra requests or build step. |
 
 ## Running it locally
 
