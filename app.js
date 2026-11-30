@@ -618,9 +618,14 @@ function renderResult(res, label, emptyMsg, host = $("results")) { if (!host) re
   if (!res) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3></div><div class="empty">${esc(emptyMsg || "The statement ran but didn't return a table. End with a SELECT to see output.")}</div>`; return; }
   if (!res.values.length) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3><span class="meta">0 rows</span></div><div class="empty">The query ran and matched no rows (columns: ${res.columns.map(esc).join(", ")}).</div>`; return; }
   const shown = res.values.slice(0, 300);
+  const alignment = res.columns.map((_, i) => {
+    const numeric = res.values.every(row => row[i] === null || typeof row[i] === "number")
+      && res.values.some(row => typeof row[i] === "number");
+    return numeric ? ' class="num"' : "";
+  });
   box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3><span class="meta">${plural(res.values.length, "row")} × ${plural(res.columns.length, "column")}${res.values.length > 300 ? " · first 300 shown" : ""}</span></div>
-    <div class="scroll"><table class="grid"><thead><tr>${res.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-    <tbody>${shown.map(r => `<tr>${r.map(v => v === null ? `<td class="null">NULL</td>` : typeof v === "number" ? `<td class="num">${esc(Number.isInteger(v) ? v : +v.toFixed(4))}</td>` : `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    <div class="scroll"><table class="grid"><thead><tr>${res.columns.map((c, i) => `<th${alignment[i]}>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${shown.map(r => `<tr>${r.map((v, i) => v === null ? `<td class="null${alignment[i] ? " num" : ""}">NULL</td>` : typeof v === "number" ? `<td${alignment[i]}>${esc(Number.isInteger(v) ? v : +v.toFixed(4))}</td>` : `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function renderError(msg) { $("results").innerHTML = `${bar("results.csv")}<div class="inner"><div class="results-head"><h3>Error</h3></div><div class="err">${esc(msg)}</div></div>`; }
 function verdict(kind, badge, msg, extra) { $("verdict").innerHTML = `<div class="verdict ${kind}"><span class="badge">${badge}</span><span>${esc(msg)}</span>${extra || ""}</div>`; }

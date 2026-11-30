@@ -198,7 +198,8 @@ button.tag:hover { background: var(--rust); }
 table.grid { border-collapse: collapse; width: 100%; font-size: 13.5px; color: var(--paper-ink); }
 table.grid th, table.grid td { padding: 6px 10px; border-bottom: 1px solid var(--paper-line); text-align: left; white-space: nowrap; }
 table.grid th { position: sticky; top: 0; background: var(--amber); font: 700 12px var(--mono); color: var(--paper-ink); border-bottom: 2px solid var(--line-dark); }
-table.grid td.num { text-align: right; font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.grid .num { text-align: right; }
+table.grid td.num { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 table.grid td.null { color: var(--paper-muted); font: italic 12px var(--mono); }
 table.grid tbody tr:nth-child(even) { background: #f6e3c1; }
 .err { font: 13px var(--mono); color: #7d1a12; background: #f5c3b2; border: 2px solid var(--line-dark); padding: 10px 12px; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
