@@ -46,7 +46,7 @@ nav.tabs a:hover { color: var(--cream); border-color: var(--line); }
 nav.tabs a[aria-current="page"] { color: var(--paper-ink); background: var(--amber); border-color: var(--line-dark); box-shadow: 2px 2px 0 var(--line-dark); }
 
 /* Hero: Tanner's artwork fills the band; text sits on its flat espresso left side */
-.hero { position: relative; background: var(--bg) url("art/hero.webp?v=5") right center / cover no-repeat; border-bottom: 3px solid var(--line-dark); }
+.hero { position: relative; background: var(--bg) url("art/hero.svg?v=6") right center / cover no-repeat; border-bottom: 3px solid var(--line-dark); }
 .hero .wrap { padding-block: clamp(36px, 6vw, 84px) clamp(40px, 6vw, 92px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: min(560px, 70vh); align-items: center; }
 .hero-copy { max-width: 560px; }
 .hero h1 { font-size: clamp(34px, 4.6vw, 54px); color: var(--cream); }

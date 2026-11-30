@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice">
+  <rect width="1600" height="900" fill="#261817"/>
+  <!-- top-right: deep wine back layer -->
+  <path d="M640 0 C760 110 900 150 1060 210 C1250 280 1420 300 1600 420 L1600 0 Z" fill="#4a1e26"/>
+  <!-- wine band -->
+  <path d="M760 0 C860 90 980 130 1120 175 C1300 232 1460 260 1600 340 L1600 0 Z" fill="#5f2731"/>
+  <!-- rust ribbon -->
+  <path d="M1080 0 C1150 60 1250 95 1370 120 C1470 140 1540 160 1600 190 L1600 0 Z" fill="#b8532e"/>
+  <!-- amber corner -->
+  <path d="M1220 0 C1290 45 1390 70 1480 80 C1530 86 1570 95 1600 104 L1600 0 Z" fill="#e39a48"/>
+  <!-- thin amber line riding the wine band -->
+  <path d="M820 0 C930 100 1060 150 1200 200 C1360 255 1480 290 1600 372" fill="none" stroke="#e39a48" stroke-width="3" stroke-linecap="round"/>
+  <!-- bottom-left: wine hill, rust hill, amber line -->
+  <path d="M0 560 C120 590 240 650 340 740 C390 785 430 840 470 900 L0 900 Z" fill="#5f2731"/>
+  <path d="M0 660 C110 690 200 740 270 810 C300 840 325 870 345 900 L0 900 Z" fill="#b8532e"/>
+  <path d="M0 780 C70 800 130 835 175 900 L0 900 Z" fill="#923c2a"/>
+  <path d="M0 610 C130 640 250 700 345 790 C380 825 405 860 425 900" fill="none" stroke="#e39a48" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+</svg>
