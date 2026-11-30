@@ -165,12 +165,20 @@ const builtins = PACKS.map(p => Object.assign({ builtin: true }, p));
 function allPacks() { return builtins.concat(Object.values(S.custom)); }
 function packById(id) { return allPacks().find(p => p.id === id); }
 
+async function fetchBuiltInTables(pack) {
+  return Promise.all(pack.tables.map(async table => {
+    const response = await fetch(`data/${table.name}.csv`);
+    if (!response.ok) throw new Error(`Couldn't load ${table.name}.csv (HTTP ${response.status}).`);
+    return { ...table, csv: await response.text() };
+  }));
+}
+
 async function openPack(pack, csvTables) {
   await sqlReady;
   setBusy(`Loading ${pack.name}…`);
   let tablesCsv = csvTables;
   if (!tablesCsv) {
-    if (pack.builtin) tablesCsv = await Promise.all(pack.tables.map(async t => ({ name: t.name, note: t.note, csv: await (await fetch(`data/${t.name}.csv`)).text() })));
+    if (pack.builtin) tablesCsv = await fetchBuiltInTables(pack);
     else tablesCsv = loadCsv(pack.id);
     if (!tablesCsv && pack.kaggle) { const got = await fetchKaggleTables(pack.kaggle, pack.files); tablesCsv = got.tables; }
     if (!tablesCsv) throw new Error(`“${pack.name}” was too big to keep in this browser, so its data is gone after a reload. Drop the CSV in again on Find data to keep practising; your progress on its questions was kept.`);
@@ -395,7 +403,7 @@ function grade(q, res) {
 }
 
 /* ---------- Layout shell ---------- */
-const VIEWS = { find: "Find data", practice: "Practice", mock: "Mock interview", guide: "Field guide", ready: "Readiness" };
+const VIEWS = { find: "Find data", practice: "Practice", mock: "Mock interview", guide: "Guide", ready: "Readiness" };
 function route() {
   const h = (location.hash || "#find").slice(1); const [view, arg] = h.split("-", 2).length ? [h.split("-")[0], h.slice(h.indexOf("-") + 1)] : [h];
   const v = VIEWS[view] ? view : "find";
@@ -430,7 +438,7 @@ function renderFind() {
   <div class="wrap steps">
     <div class="step">${px("search", "Search")}<div><b>1 · Search</b><span>Pick any theme. Ready-made packs open instantly; any Kaggle dataset loads in one click.</span></div></div>
     <div class="step">${px("term", "Practise")}<div><b>2 · Practise</b><span>Answer interview questions in real SQLite. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs, Check grades.</span></div></div>
-    <div class="step">${px("book", "Learn")}<div><b>3 · Learn</b><span>Stuck? Every question links to a two-minute chapter of the field guide.</span></div></div>
+    <div class="step">${px("book", "Learn")}<div><b>3 · Learn</b><span>Stuck? Every question links to a two-minute chapter of the Guide.</span></div></div>
     <div class="step">${px("clock", "Mock")}<div><b>4 · Mock it</b><span>Sit a 25-minute mock interview and get a hire / no-hire debrief.</span></div></div>
   </div>
   <section class="wrap section" id="kagsec" ${lastSearch.kag ? "" : "hidden"}>
@@ -604,10 +612,9 @@ function wireSchema(root) {
   });
 }
 function insert(text) { const ta = $("sql"); if (!ta) return; ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); ta.focus(); ta.dispatchEvent(new Event("input")); }
-function renderResult(res, label, emptyMsg) {
-  const host = $("results"); if (!host) return;
-  host.innerHTML = `${bar("results.csv")}<div class="inner" id="resinner"></div>`;
-  const box = $("resinner");
+function renderResult(res, label, emptyMsg, host = $("results")) { if (!host) return;
+  host.innerHTML = `${bar("results.csv")}<div class="inner"></div>`;
+  const box = host.firstElementChild.nextElementSibling;
   if (!res) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3></div><div class="empty">${esc(emptyMsg || "The statement ran but didn't return a table. End with a SELECT to see output.")}</div>`; return; }
   if (!res.values.length) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3><span class="meta">0 rows</span></div><div class="empty">The query ran and matched no rows (columns: ${res.columns.map(esc).join(", ")}).</div>`; return; }
   const shown = res.values.slice(0, 300);
@@ -617,7 +624,7 @@ function renderResult(res, label, emptyMsg) {
 }
 function renderError(msg) { $("results").innerHTML = `${bar("results.csv")}<div class="inner"><div class="results-head"><h3>Error</h3></div><div class="err">${esc(msg)}</div></div>`; }
 function verdict(kind, badge, msg, extra) { $("verdict").innerHTML = `<div class="verdict ${kind}"><span class="badge">${badge}</span><span>${esc(msg)}</span>${extra || ""}</div>`; }
-function conceptTags(q) { return q.concepts.map(c => chapter(c)).filter(Boolean).map(c => `<button type="button" class="tag" data-chap="${c.id}" title="Open the field guide">${esc(c.title)}</button>`).join(""); }
+function conceptTags(q) { return q.concepts.map(c => chapter(c)).filter(Boolean).map(c => `<button type="button" class="tag" data-chap="${c.id}" title="Open the Guide">${esc(c.title)}</button>`).join(""); }
 function questionHTML(q, idx, total, ctx) {
   const st = ctx.state(q);
   const draft = ctx.draft(q) ?? `-- ${q.title}\nSELECT `;
@@ -844,28 +851,66 @@ function renderMockResult() {
   $("again").onclick = () => { S.mock = null; save(); renderMock(); };
 }
 
-/* ---------- Field guide ---------- */
+/* ---------- Guide ---------- */
 function practiceFor(cid) {
   return builtins.flatMap(p => p.questions.filter(q => q.concepts.includes(cid)).map(q => ({ p, q }))).sort((a, b) => LEVELS.indexOf(a.q.level) - LEVELS.indexOf(b.q.level));
 }
 const CH_SPRITE = { playbook: "trophy", select: "term", where: "search", order: "term", null: "bulb", agg: "db", group: "db", having: "search", distinct: "search", case: "bulb", join: "db", subquery: "term", cte: "book", window: "clock", dates: "clock", strings: "term" };
 function chapterHTML(c, inDrawer) {
-  const tries = practiceFor(c.id).slice(0, 6);
+  const tries = inDrawer ? [] : practiceFor(c.id).slice(0, 6);
+  const examplePack = packById(c.examplePack || "pokemon");
   const spr = CH_SPRITE[c.id] || "book";
   return `<article class="chapter">
-    <div class="chapter-head"><div><div class="meta">Chapter ${c.n} of ${GUIDE.length - 1}</div>
-    ${inDrawer ? `<h2>${esc(c.title)}</h2>` : `<h1 class="h2">${esc(c.title)}</h1>`}<p class="gist">${esc(c.gist)}</p></div>${px(spr)}</div>
+    <div class="chapter-head"><div><div class="meta">${c.n === "0" ? "Getting started" : `Chapter ${c.n} of ${GUIDE.length - 1}`}</div>
+    ${inDrawer ? `<h2 tabindex="-1" id="drawer-title">${esc(c.title)}</h2>` : `<h1 class="h2">${esc(c.title)}</h1>`}<p class="gist">${esc(c.gist)}</p></div>${px(spr)}</div>
     <div class="body">${c.body}</div>
-    <div><div class="meta" style="margin-bottom:4px">Example</div><pre class="code">${esc(c.example)}</pre></div>
+    <div><h3>SQL example</h3><p class="meta">Dataset: ${esc(examplePack.name)}</p><pre class="code">${esc(c.example)}</pre>
+      <button class="btn small" type="button" data-example="${c.id}">Run example</button>
+      <div class="results" data-example-result aria-live="polite"></div>
+    </div>
     <div class="box trap"><h4>Interview trap</h4>${esc(c.trap)}</div>
     <div class="box say"><h4>Say it out loud</h4>${esc(c.say)}</div>
-    <div class="actions"><button class="btn ${S.reads[c.id] ? "" : "primary"}" type="button" data-read="${c.id}">${S.reads[c.id] ? "Read ✓" : "Mark as read"}</button>${inDrawer ? `<button class="btn" type="button" data-close>Back to the question</button>` : ""}</div>
+    <div class="actions"><button class="btn ${S.reads[c.id] ? "" : "primary"}" type="button" data-read="${c.id}">${S.reads[c.id] ? "Read ✓" : "Mark as read"}</button></div>
     ${tries.length && !inDrawer ? `<div><h3 style="font-size:20px;margin:8px 0">Practise it</h3><div class="kag">${tries.map(({ p, q }) => `<div class="kag-item win"><div><h4>${esc(q.title)}</h4><div class="meta">${esc(p.name)} · <span class="lv-${q.level}" style="padding:0 6px;border-radius:4px">${q.level}</span> · ${qState(q.id) === "solved" ? "Solved" : "Not solved yet"}</div></div><button class="btn small" data-tryq="${esc(p.id)}|${esc(q.id)}">Try it</button></div>`).join("")}</div></div>` : ""}
   </article>`;
 }
+async function runGuideExample(button) {
+  const c = chapter(button.dataset.example);
+  const host = button.nextElementSibling;
+  button.disabled = true;
+  host.textContent = "Running example…";
+  let exampleDb;
+  try {
+    const pack = packById(c.examplePack || "pokemon");
+    const [engine, tables] = await Promise.all([sqlReady, fetchBuiltInTables(pack)]);
+    // Guide examples can run while a practice or mock query is open.
+    exampleDb = new engine.Database();
+    for (const table of tables) loadTable(exampleDb, table.name, table.csv, table.note);
+    const { res, error } = execOn(exampleDb, c.example);
+    if (error) throw new Error(error);
+    renderResult(res, "Example output", null, host);
+  } catch (err) {
+    host.innerHTML = `<div class="err">${esc(err.message)}</div>`;
+  } finally {
+    if (exampleDb) exampleDb.close();
+    button.disabled = false;
+  }
+}
+
 function wireChapter(root) {
   root.addEventListener("click", async e => {
-    const r = e.target.closest("[data-read]"); if (r) { S.reads[r.dataset.read] = true; save(); r.textContent = "Read ✓"; r.classList.remove("primary"); const t = document.querySelector(`.toc a[data-c="${r.dataset.read}"] .read`); if (t) t.textContent = "✓"; }
+    const example = e.target.closest("[data-example]");
+    if (example) return runGuideExample(example);
+    const r = e.target.closest("[data-read]");
+    if (r) {
+      S.reads[r.dataset.read] = true;
+      save();
+      r.textContent = "Read ✓";
+      r.classList.remove("primary");
+      const checkmark = document.querySelector(`.toc a[data-c="${r.dataset.read}"] .read`);
+      if (checkmark) checkmark.textContent = "✓";
+      if ($("guide-progress")) $("guide-progress").textContent = `${Object.keys(S.reads).length}/${GUIDE.length} read`;
+    }
     const t = e.target.closest("[data-tryq]"); if (t) { const [pid, qid] = t.dataset.tryq.split("|"); const p = packById(pid); const sorted = p.questions.slice().sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level)); S.cur[pid] = sorted.findIndex(q => q.id === qid); save(); lastResult = null; await openAndGo(p); }
     if (e.target.closest("[data-close]")) closeDrawer();
   });
@@ -878,7 +923,7 @@ function scrollStrip(el) {
 function renderGuide(id) {
   const c = chapter(id) || GUIDE[0];
   $("view").innerHTML = `<div class="wrap guide"><nav class="toc win" aria-label="Chapters">${bar("contents.txt")}<div class="list">${GUIDE.map(g => `<a href="#guide-${g.id}" data-c="${g.id}" aria-current="${g.id === c.id}"><span class="n">${g.n}</span>${esc(g.title)}<span class="read">${S.reads[g.id] ? "✓" : ""}</span></a>`).join("")}</div></nav>
-    <div><div class="win chapter-win">${bar(`chapter_${String(c.n).padStart(2, "0")}.md`, `<span class="meta">${Object.keys(S.reads).length}/${GUIDE.length} read</span>`)}<div class="inner">${chapterHTML(c)}</div></div><div class="actions" style="margin-top:20px">${GUIDE.indexOf(c) > 0 ? `<a class="btn" href="#guide-${GUIDE[GUIDE.indexOf(c) - 1].id}">← ${esc(GUIDE[GUIDE.indexOf(c) - 1].title)}</a>` : ""}<span class="spacer"></span>${GUIDE.indexOf(c) < GUIDE.length - 1 ? `<a class="btn primary" href="#guide-${GUIDE[GUIDE.indexOf(c) + 1].id}">${esc(GUIDE[GUIDE.indexOf(c) + 1].title)} →</a>` : ""}</div></div></div>`;
+    <div><div class="win chapter-win">${bar(`chapter_${String(c.n).padStart(2, "0")}.md`, `<span class="meta" id="guide-progress" role="status">${Object.keys(S.reads).length}/${GUIDE.length} read</span>`)}<div class="inner">${chapterHTML(c)}</div></div><div class="actions" style="margin-top:20px">${GUIDE.indexOf(c) > 0 ? `<a class="btn" href="#guide-${GUIDE[GUIDE.indexOf(c) - 1].id}">← ${esc(GUIDE[GUIDE.indexOf(c) - 1].title)}</a>` : ""}<span class="spacer"></span>${GUIDE.indexOf(c) < GUIDE.length - 1 ? `<a class="btn primary" href="#guide-${GUIDE[GUIDE.indexOf(c) + 1].id}">${esc(GUIDE[GUIDE.indexOf(c) + 1].title)} →</a>` : ""}</div></div></div>`;
   scrollStrip(document.querySelector('.toc a[aria-current="true"]'));
 }
 function openDrawer(id) {
@@ -886,10 +931,10 @@ function openDrawer(id) {
   const opener = document.activeElement;
   closeDrawer();
   const d = document.createElement("div"); d.className = "drawer"; d.id = "drawer"; d._opener = opener;
-  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}">${chapterHTML(c, true)}</div>`;
+  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-title"><button class="btn small" type="button" data-close>← Back to question</button>${chapterHTML(c, true)}</div>`;
   d.addEventListener("click", e => { if (e.target === d) closeDrawer(); });
   document.body.appendChild(d); wireChapter(d);
-  d.querySelector("[data-read]").focus();
+  d.querySelector("#drawer-title").focus();
 }
 function closeDrawer() { const d = $("drawer"); if (!d) return; const o = d._opener; d.remove(); if (o && document.contains(o)) o.focus(); }
 document.addEventListener("keydown", e => {
@@ -900,7 +945,7 @@ document.addEventListener("keydown", e => {
   const f = [...d.querySelectorAll('a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent !== null);
   if (!f.length) return;
   const first = f[0], last = f[f.length - 1];
-  if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  if (document.activeElement === $("drawer-title") || !d.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
   else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 });

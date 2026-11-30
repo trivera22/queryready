@@ -10,7 +10,7 @@ This file is the build log and design rationale for QueryReady, a SQL interview 
 
 1. **Search any theme** you care about (coffee, NBA, Spotify…) and get **real Kaggle datasets**.
 2. **Practise interview questions** on that data, Easy → Medium → Hard, in a real SQL engine, with automatic grading, hints, solutions and interviewer follow-up questions.
-3. **Learn as you go** from a short, friendly **SQL field guide** (16 chapters). Every question links to the chapters it tests, and a wrong answer suggests what to read.
+3. **Learn as you go** from a short, friendly **SQL guide** (16 chapters). Every question links to the chapters it tests, and a wrong answer suggests what to read.
 4. **Take a 25-minute mock interview** (one Easy, one Medium, one Hard question, no solutions, hints cost points) and get a score, hire/no-hire verdict and debrief.
 5. **Track readiness**: a 0–100 score from concept mastery and recent mock scores, a concept map, and a "next step" recommendation.
 
@@ -33,13 +33,13 @@ index.html     page shell, nav, script tags
 styles.css     all styling (light + dark theme via prefers-color-scheme)
 app.js         the whole app: router, SQL engine, Kaggle client, grader, question generator, views
 packs.js       built-in dataset packs: metadata + 48 hand-written questions (window.QR_PACKS)
-guide.js       field guide chapters (window.QR_GUIDE)
+guide.js       guide chapters (window.QR_GUIDE)
 catalog.json   saved index of ~824 popular Kaggle CSV datasets across 120 themes (search fallback)
 data/*.csv     the built-in datasets, cleaned
 vendor/        sql.js (sql-wasm.js + sql-wasm.wasm) and its MIT licence
 ```
 
-`app.js` sections, top to bottom: helpers → saved progress → SQL engine/CSV loader → packs → Kaggle client → question generator → run & grade → router → views (Find data, practice workspace, mock interview, field guide, readiness).
+`app.js` sections, top to bottom: helpers → saved progress → SQL engine/CSV loader → packs → Kaggle client → question generator → run & grade → router → views (Find data, practice workspace, mock interview, guide, readiness).
 
 ## How Kaggle access works
 
@@ -78,7 +78,7 @@ All 8 are **CC0 / public domain** Kaggle datasets (licence shown on each pack):
 
 **Questions.** 6 per pack (2 Easy, 2 Medium, 2 Hard) = 48, written by hand to mirror real screens: GROUP BY/HAVING, NULL traps, conditional counts, joins across 4 tables, "average of per-order totals", top-N per group, running totals, LAG, COUNT DISTINCT for team events, integer-division traps. Every answer key was **run and verified** against the data (Python sqlite3, then again in-browser with sql.js: 48/48 grade correct).
 
-Each question carries: `level`, `concepts` (field guide chapter ids), `prompt`, required `columns`, `solution`, `hint`, `followUp` (what an interviewer would ask next), `ordered`.
+Each question carries: `level`, `concepts` (guide chapter ids), `prompt`, required `columns`, `solution`, `hint`, `followUp` (what an interviewer would ask next), `ordered`.
 
 ## Grading
 
@@ -87,7 +87,7 @@ Ported from Tanner's earlier "Draft Room SQL Screen" prototype and hardened:
 1. Run the user's SQL; take the last statement's result.
 2. Compare to the answer key's result: same column count, same row count, then row-by-row values (numeric values compared at the answer key's precision with floating-point noise suppressed; text compared exactly; column **names** don't have to match).
 3. If values match but order doesn't → "right rows, wrong order". If values match but columns are shuffled → says so.
-4. A wrong answer shows targeted feedback plus links to the relevant field guide chapters.
+4. A wrong answer shows targeted feedback plus links to the relevant guide chapters.
 
 ## Question generator for any dataset (no AI)
 
@@ -101,16 +101,16 @@ Requirement: the site must work separately from Claude, so questions for live Ka
 
 This is less creative than hand-written questions, but it's deterministic, free, works offline and can't produce a wrong answer key.
 
-## Field guide
+## Guide
 
-16 short chapters (`guide.js`): the interview playbook (how to talk through a question, SQL's order of execution), then SELECT, WHERE, ORDER BY/LIMIT, NULL, aggregates, GROUP BY, HAVING, DISTINCT, CASE, JOINs, subqueries, CTEs, window functions, dates, text. Each has a one-line gist, a short explanation, a runnable example against the built-in data, an **interview trap**, and a **"say it out loud"** line. Chapters open as a side drawer from any question (so you don't lose your place) and also live in their own **Field guide** tab with "practise it" links. Tone is deliberately short and friendly, not a textbook.
+16 short chapters (`guide.js`): the interview playbook (how to talk through a question, SQL's order of execution), then SELECT, WHERE, ORDER BY/LIMIT, NULL, aggregates, GROUP BY, HAVING, DISTINCT, CASE, JOINs, subqueries, CTEs, window functions, dates, text. Each has a one-line gist, a short explanation, a runnable example against the built-in data, an **interview trap**, and a **"say it out loud"** line. Chapters open as a side drawer from any question (so you don't lose your place) and also live in their own **Guide** tab with "practise it" links. Tone is deliberately short and friendly, not a textbook.
 
 ## Mock interview and readiness scoring
 
 - **Mock:** random Easy + Medium + Hard from one dataset, 25-minute timer. Points: Easy 20, Medium 35, Hard 45. A solved question earns full points for ≤ 2 tries, −10% per extra try (floor 50%), ×0.7 if the hint was used. Verdicts: ≥ 85 Strong hire, ≥ 65 Hire, ≥ 40 Lean no hire, else Not yet. The debrief shows your query, the answer key and the follow-up question. The current mock and latest debrief are saved in browser storage. Refreshing restores the draft, selected question and original deadline. Scoring and history use the dataset and questions selected when the mock began.
 - **Readiness (0–100):** 60% concept mastery (per concept: 2+ solved without the answer key = 1, 1 solved = 0.5, tried = 0.15) + 40% average of the last 3 mock scores. The "next step" picks the weakest concept in interview-priority order (GROUP BY, JOIN, WHERE, aggregates, HAVING, NULL, CASE, window…).
 
-These weights are product guesses, good candidates for the course's survey / A/B testing work (e.g. does showing the field guide link after a miss raise second-attempt success?).
+These weights are product guesses, good candidates for the course's survey / A/B testing work (e.g. does showing the Guide link after a miss raise second-attempt success?).
 
 ## Visual design (from Tanner's two reference images)
 

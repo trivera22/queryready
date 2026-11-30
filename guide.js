@@ -55,7 +55,7 @@ window.QR_GUIDE = [
   trap: "Writing WHERE COUNT(*) > 10. WHERE runs before groups exist, so aggregates aren't allowed there.",
   say: "\"The legendary filter is per row, so WHERE. The count filter is per group, so HAVING.\"" },
 { id: "distinct", n: "8", title: "DISTINCT", gist: "Count each thing once.",
-  body: `<p><code>SELECT DISTINCT a, b</code> removes duplicate rows. <code>COUNT(DISTINCT col)</code> counts unique values. In SQLite, COUNT(DISTINCT ...) takes one expression, so combine columns with <code>a || '|' || b</code>.</p>
+  body: `<p><code>SELECT DISTINCT a, b</code> removes duplicate rows. <code>COUNT(DISTINCT col)</code> counts unique values. In SQLite, COUNT(DISTINCT ...) takes one expression, so for several columns, select the distinct combinations in a subquery and count those rows. Add a filter inside the subquery if you want to exclude NULLs.</p>
 <p>If you reach for DISTINCT to "fix" duplicate rows after a join, stop and ask why the join duplicated them.</p>`,
   example: `SELECT COUNT(*) AS rows,\n       COUNT(DISTINCT pokedex_no) AS species\nFROM pokemon;`,
   trap: "Using DISTINCT to hide a fan-out join. It can hide real double-counting in your SUMs.",
@@ -66,7 +66,7 @@ window.QR_GUIDE = [
   example: `SELECT generation,\n       SUM(CASE WHEN legendary = 'True' THEN 1 ELSE 0 END) AS legendary,\n       SUM(CASE WHEN legendary = 'False' THEN 1 ELSE 0 END) AS regular\nFROM pokemon\nGROUP BY generation;`,
   trap: "Branch order. WHEN x >= 5 before WHEN x >= 8 means nothing ever reaches the second branch.",
   say: "\"CASE stops at the first match, so I'll order thresholds from highest down.\"" },
-{ id: "join", n: "10", title: "JOINs", gist: "Stitch tables together on a shared key.",
+{ id: "join", examplePack: "pizza", n: "10", title: "JOINs", gist: "Stitch tables together on a shared key.",
   body: `<p><strong>INNER JOIN</strong> keeps rows with a match on both sides. <strong>LEFT JOIN</strong> keeps every row from the left table and fills NULLs where the right has no match. Use table aliases (<code>FROM orders AS o</code>) and always say which key you join on.</p>
 <p>Before joining, know the grain: one-to-one, one-to-many or many-to-many. Joining a one-to-many relationship repeats the "one" side for each match. That's correct for line items, and a bug if you then SUM a column from the "one" side.</p>`,
   example: `SELECT o.order_date, od.pizza_id, od.quantity\nFROM orders AS o\nJOIN order_details AS od\n  ON od.order_id = o.order_id\nLIMIT 5;`,
@@ -94,14 +94,14 @@ window.QR_GUIDE = [
   example: `WITH ranked AS (\n  SELECT type_1, name, total,\n         ROW_NUMBER() OVER (PARTITION BY type_1 ORDER BY total DESC) AS rn\n  FROM pokemon\n)\nSELECT type_1, name, total\nFROM ranked\nWHERE rn = 1;`,
   trap: "Putting the window function in WHERE. It hasn't been computed yet at that point. Rank in a CTE, filter outside.",
   say: "\"If there's a tie for first, do you want both rows? That decides ROW_NUMBER versus RANK.\"" },
-{ id: "dates", n: "14", title: "Dates & times", gist: "SQLite stores dates as text, so format and compare carefully.",
+{ id: "dates", examplePack: "coffee", n: "14", title: "Dates & times", gist: "SQLite stores dates as text, so format and compare carefully.",
   body: `<p>In SQLite, dates are usually text like <code>'2024-03-01'</code>. ISO format sorts correctly as text, so <code>date &gt;= '2024-01-01'</code> just works.</p>
 <p><code>strftime(fmt, date)</code> pulls out parts: <code>'%Y'</code> year, <code>'%m'</code> month, <code>'%Y-%m'</code> year-month, <code>'%H'</code> hour, <code>'%w'</code> weekday (0 = Sunday). It returns text, so <code>CAST(... AS INTEGER)</code> when you need a number. <code>date(d, '+7 days')</code> does date maths.</p>
 <p>Other databases spell these differently (<code>EXTRACT</code>, <code>DATE_TRUNC</code>), so say which dialect you're writing.</p>`,
   example: `SELECT strftime('%Y-%m', sale_date) AS month,\n       COUNT(*) AS sales\nFROM coffee_sales\nGROUP BY month\nORDER BY month;`,
   trap: "Grouping by month number alone across multiple years merges March 2024 with March 2025.",
   say: "\"This is SQLite, so I'll use strftime. In Postgres I'd write DATE_TRUNC('month', ...).\"" },
-{ id: "strings", n: "15", title: "Text wrangling", gist: "Real data is messy. Clean it in the query.",
+{ id: "strings", examplePack: "netflix", n: "15", title: "Text wrangling", gist: "Real data is messy. Clean it in the query.",
   body: `<p>The everyday kit: <code>LOWER</code>/<code>UPPER</code>, <code>TRIM</code>, <code>REPLACE(s, 'x', '')</code>, <code>SUBSTR(s, start, len)</code>, <code>INSTR(s, 'x')</code>, <code>LENGTH</code>, and <code>||</code> to glue strings.</p>
 <p><code>CAST(x AS INTEGER)</code> or <code>AS REAL</code> turns cleaned text into numbers so it sorts and adds correctly. <code>LIKE</code> matches patterns: <code>%</code> any run of characters, <code>_</code> exactly one.</p>`,
   example: `SELECT title,\n       CAST(REPLACE(duration, ' min', '') AS INTEGER) AS minutes\nFROM titles\nWHERE duration LIKE '% min'\nLIMIT 5;`,

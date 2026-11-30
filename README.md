@@ -7,7 +7,7 @@ Practise SQL interviews on real Kaggle data, in your browser.
 - Search any theme and load a real Kaggle dataset (no Kaggle account needed)
 - 8 ready-made packs with 48 hand-written interview questions, Easy to Hard
 - Automatic grading, hints, solutions and interviewer follow-ups
-- A short, friendly SQL field guide linked from every question
+- A short, friendly SQL guide linked from every question
 - 25-minute mock interviews with a score and debrief
 - A readiness score and concept map
 
