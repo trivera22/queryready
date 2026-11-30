@@ -55,7 +55,7 @@ function waves(top, bottom) {
 
 /* ---------- Saved progress (this browser only) ---------- */
 const KEY = "queryready-v1";
-const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], custom: {} });
+const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], mock: null, custom: {} });
 let S = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) S = Object.assign(blank(), s); } catch (e) {}
 let saveWarned = false;
@@ -401,7 +401,6 @@ function route() {
   const v = VIEWS[view] ? view : "find";
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
   scrollStrip(document.querySelector('nav.tabs a[aria-current="page"]'));
-  if (v !== "mock" && mock && mock.running) { /* leaving a running mock keeps it running */ }
   closeDrawer();
   const r = { find: renderFind, practice: renderPractice, mock: renderMock, guide: () => renderGuide(h.includes("-") ? arg : null), ready: renderReady }[v];
   Promise.resolve(r()).catch(err => { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message || err)}</div></div>`; setBusy(null); });
@@ -647,6 +646,7 @@ function wireQuestion(q, ctx) {
   const run = () => { const out = execOn(db, ta.value); if (out.error) { lastResult = null; return renderError(out.error); } lastResult = { q: q.id, res: out.res }; renderResult(out.res, "Your output"); };
   $("run").onclick = run;
   $("check").onclick = () => {
+    if (ctx.mode === "mock" && Date.now() >= S.mock.end) return finishMock();
     const st = ctx.state(q); st.attempts++; st.concepts = q.concepts; st.final = ta.value;
     const out = execOn(db, ta.value);
     let g;
@@ -711,15 +711,18 @@ async function renderPractice() {
 }
 
 /* ---------- Mock interview ---------- */
-let mock = null, tick = null;
+let tick = null;
 const MOCK_MIN = 25, WEIGHT = { Easy: 20, Medium: 35, Hard: 45 };
 function pickMock(p) {
   const pick = l => { const xs = p.questions.filter(q => q.level === l); return xs[Math.floor(Math.random() * xs.length)]; };
   return LEVELS.map(pick).filter(Boolean);
 }
 async function renderMock() {
-  if (mock && mock.done) return renderMockResult();
-  if (mock && mock.running) return drawMockQuestion();
+  if (S.mock && S.mock.done) return renderMockResult();
+  if (S.mock && S.mock.running) {
+    if (Date.now() >= S.mock.end) return finishMock();
+    return drawMockQuestion();
+  }
   const cur = active ? active.pack : (S.packId && packById(S.packId));
   $("view").innerHTML = `<div class="wrap section" style="max-width:860px">
     <div class="mock-intro"><div><h1 style="font-size:clamp(30px,4vw,44px);color:var(--cream)">Mock interview</h1>
@@ -732,49 +735,79 @@ async function renderMock() {
     </div></div>
     ${S.mocks.length ? `<div class="sec-head" style="margin-top:24px"><h2 style="font-size:22px">Past interviews</h2></div>${mockHistory()}` : ""}
   </div>`;
-  $("startmock").onclick = async () => {
+  $("startmock").onclick = async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
     const p = packById($("mockpack").value);
-    try { if (!active || active.pack.id !== p.id) await openPack(p); } catch (err) { return alertBox(err.message); }
-    mock = { packId: p.id, qs: pickMock(p).map(q => q.id), i: 0, st: {}, drafts: {}, start: Date.now(), end: Date.now() + MOCK_MIN * 60000, running: true };
-    lastResult = null; drawMockQuestion();
+    try {
+      if (!active || active.pack.id !== p.id) await openPack(p);
+    } catch (err) {
+      setBusy(null);
+      button.disabled = false;
+      return storageNotice(err.message);
+    }
+    if (!button.isConnected || location.hash !== "#mock") return;
+    const start = Date.now();
+    // Keep the question definitions so scoring and debriefs don't depend on the open dataset.
+    S.mock = { packId: p.id, packName: p.name, questions: pickMock(p), i: 0, st: {}, drafts: {}, start, end: start + MOCK_MIN * 60000, running: true };
+    save();
+    lastResult = null;
+    tick = setInterval(paintTimer, 500);
+    return drawMockQuestion();
   };
 }
 function mockHistory() {
   return `<div class="scroll" style="max-height:none"><table class="grid"><thead><tr><th>Date</th><th>Dataset</th><th>Score</th><th>Verdict</th><th>Time</th></tr></thead><tbody>${S.mocks.slice().reverse().map(m => `<tr><td>${esc(new Date(m.date).toLocaleDateString())}</td><td>${esc(m.pack)}</td><td class="num">${m.score}</td><td>${esc(m.verdict)}</td><td class="num">${Math.round(m.secs / 60)} min</td></tr>`).join("")}</tbody></table></div>`;
 }
-function mockQ(id) { return active.pack.questions.find(q => q.id === id); }
-function drawMockQuestion() {
-  if (!active || active.pack.id !== mock.packId) { const p = packById(mock.packId); return openPack(p).then(drawMockQuestion); }
-  const q = mockQ(mock.qs[mock.i]);
+async function drawMockQuestion() {
+  const mock = S.mock;
+  if (!active || active.pack.id !== mock.packId) {
+    try {
+      const pack = packById(mock.packId);
+      if (!pack) throw new Error("The dataset for this interview was removed.");
+      await openPack(pack);
+    } catch (err) {
+      setBusy(null);
+      if (location.hash !== "#mock" || S.mock !== mock || !mock.running) return;
+      $("view").innerHTML = `<div class="wrap section"><h1>Resume mock interview</h1><div class="err">${esc(err.message)}</div><div class="actions"><button class="btn" id="retrymock" type="button">Retry dataset</button><button class="btn" id="finish" type="button">Finish interview</button></div></div>`;
+      $("retrymock").onclick = renderMock;
+      $("finish").onclick = finishMock;
+      return;
+    }
+  }
+  if (location.hash !== "#mock" || S.mock !== mock || !mock.running) return;
+  if (Date.now() >= mock.end) return finishMock();
+  const q = mock.questions[mock.i];
   $("view").innerHTML = `<div class="wrap ws"><div class="ws-main">
     <div class="panel">${bar("mock_interview.exe")}<div class="mockbar"><span style="width:30px">${px("clock", "")}</span><span class="timer" id="timer"></span><span class="meta">${esc(active.pack.name)}</span><span class="spacer"></span>
-      <div class="qrail" style="padding:0">${mock.qs.map((id, j) => { const s = mock.st[id] || {}; return `<button type="button" data-mi="${j}" aria-current="${j === mock.i}" data-state="${s.solved ? "solved" : s.attempts ? "tried" : "none"}"><span class="dot"></span>${mockQ(id).level}</button>`; }).join("")}</div>
+      <div class="qrail" style="padding:0">${mock.questions.map((question, j) => { const s = mock.st[question.id] || {}; return `<button type="button" data-mi="${j}" aria-current="${j === mock.i}" data-state="${s.solved ? "solved" : s.attempts ? "tried" : "none"}"><span class="dot"></span>${question.level}</button>`; }).join("")}</div>
       <button class="btn" id="finish" type="button">Finish interview</button></div></div>
     <section class="panel q" id="qpanel"></section>
     <section class="panel results" id="results" aria-live="polite"></section>
   </div><aside class="side">${schemaPanel()}</aside></div>`;
   const ctx = {
-    mode: "mock", state: x => mock.st[x.id] || (mock.st[x.id] = { attempts: 0, hint: false, solved: false, concepts: x.concepts }), draft: x => mock.drafts[x.id], setDraft: (x, v) => { mock.drafts[x.id] = v; },
-    after: (x, ok) => { if (ok) { const g = qs(x.id); g.attempts = Math.max(g.attempts, 1); g.solved = true; g.concepts = x.concepts; save(); } },
-    rerender: () => drawMockQuestion(), nextLabel: mock.i < mock.qs.length - 1 ? "Next question →" : "Finish interview",
-    next: () => { if (mock.i < mock.qs.length - 1) { mock.i++; lastResult = null; drawMockQuestion(); } else finishMock(); }
+    mode: "mock", state: x => mock.st[x.id] || (mock.st[x.id] = { attempts: 0, hint: false, solved: false, concepts: x.concepts }), draft: x => mock.drafts[x.id], setDraft: (x, v) => { mock.drafts[x.id] = v; save(); },
+    after: (x, ok) => { if (ok) { const g = qs(x.id); g.attempts = Math.max(g.attempts, 1); g.solved = true; g.concepts = x.concepts; } save(); },
+    rerender: () => drawMockQuestion(), nextLabel: mock.i < mock.questions.length - 1 ? "Next question →" : "Finish interview",
+    next: () => { if (mock.i < mock.questions.length - 1) moveTo(mock.i + 1); else finishMock(); }
   };
-  $("qpanel").innerHTML = questionHTML(q, mock.i, mock.qs.length, ctx);
+  const moveTo = index => { mock.i = index; save(); lastResult = null; drawMockQuestion(); };
+  $("qpanel").innerHTML = questionHTML(q, mock.i, mock.questions.length, ctx);
   wireQuestion(q, ctx);
-  $("view").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => { mock.i = +b.dataset.mi; lastResult = null; drawMockQuestion(); });
+  $("view").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => moveTo(+b.dataset.mi));
   $("finish").onclick = finishMock;
-  clearInterval(tick); tick = setInterval(paintTimer, 500); paintTimer();
+  paintTimer();
 }
 function paintTimer() {
-  if (!mock || !mock.running) return clearInterval(tick);
-  const left = Math.max(0, mock.end - Date.now()), t = $("timer");
+  if (!S.mock || !S.mock.running) return clearInterval(tick);
+  const left = Math.max(0, S.mock.end - Date.now()), t = $("timer");
   if (t) { t.textContent = `${String(Math.floor(left / 60000)).padStart(2, "0")}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`; t.classList.toggle("low", left < 5 * 60000); }
   if (!left) finishMock();
 }
 function scoreMock(m) {
   let got = 0, max = 0;
-  const rows = m.qs.map(id => {
-    const q = active.pack.questions.find(x => x.id === id) || packById(m.packId).questions.find(x => x.id === id), s = m.st[id] || { attempts: 0 }, w = WEIGHT[q.level];
+  const rows = m.questions.map(q => {
+    const s = m.st[q.id] || { attempts: 0 }, w = WEIGHT[q.level];
     max += w; let f = 0;
     if (s.solved) { f = Math.max(0.5, 1 - 0.1 * Math.max(0, s.attempts - 2)); if (s.hint) f *= 0.7; }
     got += w * f; return { q, s, pts: Math.round(w * f), w };
@@ -784,19 +817,20 @@ function scoreMock(m) {
   return { rows, score, word };
 }
 function finishMock() {
-  if (!mock || !mock.running) return;
-  mock.running = false; mock.done = true; clearInterval(tick);
-  mock.secs = Math.round((Math.min(Date.now(), mock.end) - mock.start) / 1000);
-  const r = scoreMock(mock);
-  S.mocks.push({ date: Date.now(), pack: active.pack.name, score: r.score, verdict: r.word, secs: mock.secs, concepts: [].concat(...mock.qs.map(id => (mock.st[id] && mock.st[id].solved ? mockQ(id).concepts : []))) });
-  save(); renderMockResult();
+  if (!S.mock || !S.mock.running) return;
+  S.mock.running = false; S.mock.done = true; clearInterval(tick);
+  S.mock.secs = Math.round((Math.min(Date.now(), S.mock.end) - S.mock.start) / 1000);
+  const r = scoreMock(S.mock);
+  S.mocks.push({ date: Date.now(), pack: S.mock.packName, score: r.score, verdict: r.word, secs: S.mock.secs, concepts: r.rows.filter(row => row.s.solved).flatMap(row => row.q.concepts) });
+  save();
+  if (location.hash === "#mock") renderMockResult();
 }
 function renderMockResult() {
-  const r = scoreMock(mock);
+  const r = scoreMock(S.mock);
   $("view").innerHTML = `<div class="wrap section" style="max-width:980px;display:grid;gap:16px">
     <div class="panel">${bar("scorecard.txt")}<div style="padding:20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center"><span style="width:72px">${px(r.score >= 65 ? "trophy" : "bulb", "")}</span>
       <div><div class="meta">Interview score</div><div class="score-big">${r.score}<span style="font-size:.4em;color:var(--muted)">/100</span></div></div>
-      <div><div class="verdict-word">${esc(r.word)}</div><div class="meta">${esc(active.pack.name)} · ${Math.floor(mock.secs / 60)} min ${mock.secs % 60} s</div></div>
+      <div><div class="verdict-word">${esc(r.word)}</div><div class="meta">${esc(S.mock.packName)} · ${Math.floor(S.mock.secs / 60)} min ${S.mock.secs % 60} s</div></div>
       <span class="spacer"></span><button class="btn primary" id="again" type="button">Take another mock</button><a class="btn" href="#ready">See readiness</a></div></div>
     <div class="scroll" style="max-height:none"><table class="grid"><thead><tr><th>Question</th><th>Level</th><th>Result</th><th>Tries</th><th>Hint</th><th>Points</th></tr></thead><tbody>
       ${r.rows.map(x => `<tr><td>${esc(x.q.title)}</td><td>${x.q.level}</td><td>${x.s.solved ? "Solved" : x.s.attempts ? "Not solved" : "Skipped"}</td><td class="num">${x.s.attempts || 0}</td><td>${x.s.hint ? "Yes" : "No"}</td><td class="num">${x.pts} / ${x.w}</td></tr>`).join("")}</tbody></table></div>
@@ -807,7 +841,7 @@ function renderMockResult() {
       <div class="meta">Answer key</div><pre class="code">${esc(x.q.solution)}</pre>
       ${x.q.followUp ? `<div class="callout learn"><strong>Follow-up they'd ask:</strong> ${esc(x.q.followUp)}</div>` : ""}</div></div>`).join("")}
   </div>`;
-  $("again").onclick = () => { mock = null; renderMock(); };
+  $("again").onclick = () => { S.mock = null; save(); renderMock(); };
 }
 
 /* ---------- Field guide ---------- */
@@ -926,7 +960,7 @@ function renderReady() {
   };
   $("resetall").onclick = () => {
     $("confirm").innerHTML = ` <span class="meta">This clears every answer, mock and upload in this browser.</span> <button class="btn small" id="yes" type="button">Clear everything</button> <button class="btn ghost small" id="no" type="button">Cancel</button>`;
-    $("yes").onclick = () => { Object.keys(S.custom).forEach(id => { try { localStorage.removeItem("qr-csv-" + id); } catch (_) {} }); S = blank(); save(); active = null; mock = null; renderReady(); };
+    $("yes").onclick = () => { Object.keys(S.custom).forEach(id => { try { localStorage.removeItem("qr-csv-" + id); } catch (_) {} }); S = blank(); save(); active = null; clearInterval(tick); renderReady(); };
     $("no").onclick = () => ($("confirm").innerHTML = "");
   };
 }
@@ -935,6 +969,10 @@ function renderReady() {
 // The view element survives route changes; delegate its clicks once.
 wireSchema($("view"));
 wireChapter($("view"));
+if (S.mock && S.mock.running) {
+  tick = setInterval(paintTimer, 500);
+}
 route();
+if (S.mock && S.mock.running) paintTimer();
 sqlReady.catch(err => { $("view").insertAdjacentHTML("afterbegin", `<div class="wrap section"><div class="err">The SQL engine failed to load (${esc(err.message || err)}). Check your connection and reload.</div></div>`); });
 })();

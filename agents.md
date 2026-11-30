@@ -107,7 +107,7 @@ This is less creative than hand-written questions, but it's deterministic, free,
 
 ## Mock interview and readiness scoring
 
-- **Mock:** random Easy + Medium + Hard from one dataset, 25-minute timer. Points: Easy 20, Medium 35, Hard 45. A solved question earns full points for ≤ 2 tries, −10% per extra try (floor 50%), ×0.7 if the hint was used. Verdicts: ≥ 85 Strong hire, ≥ 65 Hire, ≥ 40 Lean no hire, else Not yet. The debrief shows your query, the answer key and the follow-up question.
+- **Mock:** random Easy + Medium + Hard from one dataset, 25-minute timer. Points: Easy 20, Medium 35, Hard 45. A solved question earns full points for ≤ 2 tries, −10% per extra try (floor 50%), ×0.7 if the hint was used. Verdicts: ≥ 85 Strong hire, ≥ 65 Hire, ≥ 40 Lean no hire, else Not yet. The debrief shows your query, the answer key and the follow-up question. The current mock and latest debrief are saved in browser storage. Refreshing restores the draft, selected question and original deadline. Scoring and history use the dataset and questions selected when the mock began.
 - **Readiness (0–100):** 60% concept mastery (per concept: 2+ solved without the answer key = 1, 1 solved = 0.5, tried = 0.15) + 40% average of the last 3 mock scores. The "next step" picks the weakest concept in interview-priority order (GROUP BY, JOIN, WHERE, aggregates, HAVING, NULL, CASE, window…).
 
 These weights are product guesses, good candidates for the course's survey / A/B testing work (e.g. does showing the field guide link after a miss raise second-attempt success?).
