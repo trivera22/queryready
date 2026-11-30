@@ -365,6 +365,7 @@ function route() {
   const h = (location.hash || "#find").slice(1); const [view, arg] = h.split("-", 2).length ? [h.split("-")[0], h.slice(h.indexOf("-") + 1)] : [h];
   const v = VIEWS[view] ? view : "find";
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
+  scrollStrip(document.querySelector('nav.tabs a[aria-current="page"]'));
   if (v !== "mock" && mock && mock.running) { /* leaving a running mock keeps it running */ }
   closeDrawer();
   const r = { find: renderFind, practice: renderPractice, mock: renderMock, guide: () => renderGuide(h.includes("-") ? arg : null), ready: renderReady }[v];
@@ -643,22 +644,22 @@ async function renderPractice() {
   if (!active) {
     const p = S.packId && packById(S.packId);
     if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn" href="#find">Choose another dataset</a></p></div>`; return; } }
-    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h2>Pick a dataset to practise on</h2></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
+    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h1 class="h2">Pick a dataset to practise on</h1></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; return; }
   }
   const p = active.pack;
   if (!p.questions.length) { $("view").innerHTML = `<div class="wrap section"><div class="empty">This dataset didn't have columns the question generator could use. You can still write free queries against it from the editor after picking another pack.</div></div>`; return; }
   const sorted = p.questions.slice().sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
   let i = Math.min(S.cur[p.id] || 0, sorted.length - 1);
   const q = sorted[i];
-  $("view").innerHTML = `<div class="wrap ws"><main>
-    <div class="panel">${bar("dataset.info")}<div class="pack-head"><h2 class="with-icon">${packIcon(p)}${esc(p.name)}</h2>
+  $("view").innerHTML = `<div class="wrap ws"><div class="ws-main">
+    <div class="panel">${bar("dataset.info")}<div class="pack-head"><h1 class="h2 with-icon">${packIcon(p)}${esc(p.name)}</h1>
       ${p.kaggle ? `<a class="meta" href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle: ${esc(p.kaggle)} ↗</a>` : ""}${p.license ? `<span class="meta">${esc(p.license)}</span>` : ""}
       <a class="btn small" href="#find">Change dataset</a><a class="btn small primary" href="#mock">Mock interview</a></div>
       <div class="qrail" id="rail">${sorted.map((x, j) => `<button type="button" data-i="${j}" data-state="${qState(x.id)}" aria-current="${j === i}" title="${esc(x.title)}"><span class="dot"></span>${x.level[0]}${j + 1}</button>`).join("")}</div>
       ${p.questions.some(x => x.generated) ? `<p class="meta" style="padding:0 16px 12px;margin:0">Questions for this dataset were generated from its columns and checked against the data.</p>` : ""}</div>
     <section class="panel q" id="qpanel"></section>
     <section class="panel results" id="results" aria-live="polite"></section>
-  </main><aside class="side" id="side">${schemaPanel()}</aside></div>`;
+  </div><aside class="side" id="side">${schemaPanel()}</aside></div>`;
   const ctx = {
     mode: "practice", state: x => qs(x.id), draft: x => S.drafts[x.id], setDraft: (x, v) => { S.drafts[x.id] = v; save(); },
     after: () => { save(); paintRail(); }, rerender: () => draw(), nextLabel: i < sorted.length - 1 ? "Next question →" : "See readiness →",
@@ -682,7 +683,7 @@ async function renderMock() {
   if (mock && mock.running) return drawMockQuestion();
   const cur = active ? active.pack : (S.packId && packById(S.packId));
   $("view").innerHTML = `<div class="wrap section" style="max-width:860px">
-    <div class="mock-intro"><div><h2 style="font-size:clamp(30px,4vw,44px);color:var(--cream)">Mock interview</h2>
+    <div class="mock-intro"><div><h1 style="font-size:clamp(30px,4vw,44px);color:var(--cream)">Mock interview</h1>
     <p style="font-size:17px;max-width:62ch;margin-top:12px">Three questions, easy to hard, on one dataset. <strong>${MOCK_MIN} minutes.</strong> No solutions until the end, hints cost points, and you're scored like a real screen: correctness first, then how cleanly you got there.</p></div><div style="width:180px;justify-self:center">${px("clock", "Timer")}</div></div>
     <div class="panel" style="margin-top:18px">${bar("interview_setup.cfg")}<div style="padding:16px;display:grid;gap:12px">
       <label for="mockpack"><strong>Dataset</strong></label>
@@ -706,13 +707,13 @@ function mockQ(id) { return active.pack.questions.find(q => q.id === id); }
 function drawMockQuestion() {
   if (!active || active.pack.id !== mock.packId) { const p = packById(mock.packId); return openPack(p).then(drawMockQuestion); }
   const q = mockQ(mock.qs[mock.i]);
-  $("view").innerHTML = `<div class="wrap ws"><main>
+  $("view").innerHTML = `<div class="wrap ws"><div class="ws-main">
     <div class="panel">${bar("mock_interview.exe")}<div class="mockbar"><span style="width:30px">${px("clock", "")}</span><span class="timer" id="timer"></span><span class="meta">${esc(active.pack.name)}</span><span class="spacer"></span>
       <div class="qrail" style="padding:0">${mock.qs.map((id, j) => { const s = mock.st[id] || {}; return `<button type="button" data-mi="${j}" aria-current="${j === mock.i}" data-state="${s.solved ? "solved" : s.attempts ? "tried" : "none"}"><span class="dot"></span>${mockQ(id).level}</button>`; }).join("")}</div>
       <button class="btn" id="finish" type="button">Finish interview</button></div></div>
     <section class="panel q" id="qpanel"></section>
     <section class="panel results" id="results" aria-live="polite"></section>
-  </main><aside class="side">${schemaPanel()}</aside></div>`;
+  </div><aside class="side">${schemaPanel()}</aside></div>`;
   const ctx = {
     mode: "mock", state: x => mock.st[x.id] || (mock.st[x.id] = { attempts: 0, hint: false, solved: false, concepts: x.concepts }), draft: x => mock.drafts[x.id], setDraft: (x, v) => { mock.drafts[x.id] = v; },
     after: (x, ok) => { if (ok) { const g = qs(x.id); g.attempts = Math.max(g.attempts, 1); g.solved = true; g.concepts = x.concepts; save(); } },
@@ -780,7 +781,7 @@ function chapterHTML(c, inDrawer) {
   const spr = CH_SPRITE[c.id] || "book";
   return `<article class="chapter">
     <div class="chapter-head"><div><div class="meta">Chapter ${c.n} of ${GUIDE.length - 1}</div>
-    <h2>${esc(c.title)}</h2><p class="gist">${esc(c.gist)}</p></div>${px(spr)}</div>
+    ${inDrawer ? `<h2>${esc(c.title)}</h2>` : `<h1 class="h2">${esc(c.title)}</h1>`}<p class="gist">${esc(c.gist)}</p></div>${px(spr)}</div>
     <div class="body">${c.body}</div>
     <div><div class="meta" style="margin-bottom:4px">Example</div><pre class="code">${esc(c.example)}</pre></div>
     <div class="box trap"><h4>Interview trap</h4>${esc(c.trap)}</div>
@@ -796,21 +797,28 @@ function wireChapter(root) {
     if (e.target.closest("[data-close]")) closeDrawer();
   });
 }
+function scrollStrip(el) {
+  // on phones the nav and chapter list are sideways-scrolling strips: bring the current item into view
+  if (!el) return; const L = el.parentElement; if (L.scrollWidth <= L.clientWidth) return;
+  L.scrollLeft = Math.max(0, el.offsetLeft - L.offsetLeft - (L.clientWidth - el.offsetWidth) / 2);
+}
 function renderGuide(id) {
   const c = chapter(id) || GUIDE[0];
   $("view").innerHTML = `<div class="wrap guide"><nav class="toc win" aria-label="Chapters">${bar("contents.txt")}<div class="list">${GUIDE.map(g => `<a href="#guide-${g.id}" data-c="${g.id}" aria-current="${g.id === c.id}"><span class="n">${g.n}</span>${esc(g.title)}<span class="read">${S.reads[g.id] ? "✓" : ""}</span></a>`).join("")}</div></nav>
     <div><div class="win chapter-win">${bar(`chapter_${String(c.n).padStart(2, "0")}.md`, `<span class="meta">${Object.keys(S.reads).length}/${GUIDE.length} read</span>`)}<div class="inner">${chapterHTML(c)}</div></div><div class="actions" style="margin-top:20px">${GUIDE.indexOf(c) > 0 ? `<a class="btn" href="#guide-${GUIDE[GUIDE.indexOf(c) - 1].id}">← ${esc(GUIDE[GUIDE.indexOf(c) - 1].title)}</a>` : ""}<span class="spacer"></span>${GUIDE.indexOf(c) < GUIDE.length - 1 ? `<a class="btn primary" href="#guide-${GUIDE[GUIDE.indexOf(c) + 1].id}">${esc(GUIDE[GUIDE.indexOf(c) + 1].title)} →</a>` : ""}</div></div></div>`;
+  scrollStrip(document.querySelector('.toc a[aria-current="true"]'));
 }
 function openDrawer(id) {
   const c = chapter(id); if (!c) return;
+  const opener = document.activeElement;
   closeDrawer();
-  const d = document.createElement("div"); d.className = "drawer"; d.id = "drawer";
-  d.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(c.title)}">${chapterHTML(c, true)}</div>`;
+  const d = document.createElement("div"); d.className = "drawer"; d.id = "drawer"; d._opener = opener;
+  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}">${chapterHTML(c, true)}</div>`;
   d.addEventListener("click", e => { if (e.target === d) closeDrawer(); });
   document.body.appendChild(d); wireChapter(d);
   d.querySelector("[data-read]").focus();
 }
-function closeDrawer() { const d = $("drawer"); if (d) d.remove(); }
+function closeDrawer() { const d = $("drawer"); if (!d) return; const o = d._opener; d.remove(); if (o && document.contains(o)) o.focus(); }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
 /* ---------- Readiness ---------- */
@@ -844,7 +852,7 @@ function renderReady() {
   const nextQ = weak ? practiceFor(weak).find(x => qState(x.q.id) !== "solved") : null;
   const solvedAll = Object.values(S.q).filter(s => s.solved && !s.revealed).length;
   $("view").innerHTML = `<div class="wrap section" style="display:grid;gap:18px">
-    <div class="sec-head"><h2 style="font-size:clamp(30px,4vw,42px)">How ready are you?</h2><span class="sub">Saved in this browser only</span></div>
+    <div class="sec-head"><h1 class="h2" style="font-size:clamp(30px,4vw,42px)">How ready are you?</h1><span class="sub">Saved in this browser only</span></div>
     <div class="ready-top">
       <div class="panel gauge">${bar("readiness.exe")}<div class="inner"><div class="gauge-row">${dial(r.score)}<div><div class="meta">Readiness score</div><div class="score-big">${r.score}<span style="font-size:.4em;color:var(--paper-muted)">/100</span></div><div class="verdict-word">${label}</div></div></div>
         <div class="meter" role="img" aria-label="${r.score} out of 100">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(r.score / 5) ? "on" : ""}"></i>`).join("")}</div>
@@ -855,9 +863,9 @@ function renderReady() {
         <div class="actions"><a class="btn" href="#guide-${weak}">Read the chapter (2 min)</a>${nextQ ? `<button class="btn primary" data-tryq="${esc(nextQ.p.id)}|${esc(nextQ.q.id)}">Practise: ${esc(nextQ.q.title)}</button>` : ""}</div>` : `<p style="margin:0">Every concept is mastered. Keep your edge with timed mocks on datasets you haven't seen.</p>`}
         <div class="actions"><a class="btn primary" href="#mock">Take a mock interview</a><button class="btn ghost" id="copyrep" type="button">Copy progress report</button><span class="meta" id="copied"></span></div></div></div>
     </div>
-    <div class="panel">${bar("concept_map.db", `<span class="meta">Mastered = solved 2+ without the answer key</span>`)}
+    <div class="panel">${bar("concept_map.db")}<p class="meta" style="margin:12px 16px 0">Mastered means you solved 2 or more questions on it without the answer key. Click a topic to read it.</p>
       <div class="concepts">${CONCEPTS.map(c => { const s = r.m[c.id], cls = s.solved >= 2 ? "mastered" : s.solved || s.tried ? "practicing" : "new"; return `<a class="concept ${cls}" href="#guide-${c.id}" style="text-decoration:none;color:inherit"><b>${esc(c.title)}</b><span class="st">${cls === "mastered" ? "Mastered" : cls === "practicing" ? `Practising · ${s.solved} solved` : "Not started"}</span></a>`; }).join("")}</div></div>
-    <div class="panel">${bar("interview_day.todo")}<div class="next"><div class="inner" style="grid-template-columns:minmax(0,1fr) 64px;align-items:start">
+    <div class="panel">${bar("interview_day.todo")}<div class="next"><div class="inner todo">
       <ul style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Restate the question and confirm the output grain before typing.</li><li>Ask about NULLs, duplicates and ties.</li><li>Peek at the data with LIMIT 5.</li><li>Build in layers with CTEs, running each one.</li><li>Sanity-check row counts and totals out loud.</li><li>Name the dialect (SQLite here; Postgres, BigQuery or Snowflake at work) and its date functions.</li></ul>${px("clock")}</div></div></div>
     ${S.mocks.length ? `<div><h3 style="font-size:22px;margin-bottom:8px">Mock interview history</h3>${mockHistory()}</div>` : ""}
     <div><button class="btn ghost" id="resetall" type="button">Reset all progress</button><span id="confirm"></span></div>

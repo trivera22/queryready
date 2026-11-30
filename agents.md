@@ -129,6 +129,14 @@ Tanner supplied two images: espresso-brown waves in wine, rust and amber with a 
 - **Type:** Space Mono for headings (retro terminal feel), IBM Plex Sans for reading text (legible at length), JetBrains Mono for code, and Silkscreen for tiny pixel labels (difficulty tags, guide box labels). All are free Google Fonts with system fallbacks.
 - **Texture:** a faint SVG noise grain over the backgrounds so flat colour areas feel printed rather than digital.
 
+## Site review (2026-11-30)
+
+A full pass at 1280px, 390px and 320px wide, with automated accessibility checks (axe-core), keyboard checks and all 48 answer keys re-graded. There were no console errors and no sideways scrolling at any width. Fixes made:
+- Contrast: cream text on the rust labels in the order-of-execution chart was 3.9:1, so the labels now use the darker rust (above 4.5:1). The field-guide drawer's small labels now use the dark muted ink.
+- Structure for screen readers: the page body is now a `<main>` landmark and every view has one `<h1>`.
+- Keyboard: closing the field-guide drawer returns focus to the button that opened it, and the drawer is marked `aria-modal`.
+- Phones: the top nav is one sideways-scrolling row instead of three stacked rows. The 16-chapter contents list is a sideways strip, so the chapter is visible without scrolling past the list, and the current item scrolls into view. The concept-map note no longer collides with its title bar, and the checklist's clock icon hides on narrow screens.
+
 ## Decisions log
 
 | Date | Decision | Why |
