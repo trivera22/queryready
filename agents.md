@@ -85,7 +85,7 @@ Each question carries: `level`, `concepts` (field guide chapter ids), `prompt`, 
 Ported from Tanner's earlier "Draft Room SQL Screen" prototype and hardened:
 
 1. Run the user's SQL; take the last statement's result.
-2. Compare to the answer key's result: same column count, same row count, then row-by-row values (numbers within 0.05, so rounding differences don't fail you; column **names** don't have to match).
+2. Compare to the answer key's result: same column count, same row count, then row-by-row values (numeric values compared at the answer key's precision with floating-point noise suppressed; text compared exactly; column **names** don't have to match).
 3. If values match but order doesn't → "right rows, wrong order". If values match but columns are shuffled → says so.
 4. A wrong answer shows targeted feedback plus links to the relevant field guide chapters.
 

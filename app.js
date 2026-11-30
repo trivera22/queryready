@@ -327,15 +327,16 @@ function execOn(dbx, sql) {
     return { res: last };
   } catch (err) { return { error: err.message || String(err) }; }
 }
-const asNum = v => (typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" && !isNaN(Number(v)) ? Number(v) : null));
-function cellEq(a, b) {
-  if (a === null || b === null) return a === b;
-  const na = asNum(a), nb = asNum(b);
-  if (na !== null && nb !== null) return Math.abs(na - nb) <= 0.051 + Math.abs(nb) * 1e-9;
-  return String(a).trim() === String(b).trim();
+// Reference queries already apply each exercise's requested rounding.
+function gradeValue(value, numericColumn) {
+  if (numericColumn && typeof value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) value = Number(value);
+  if (typeof value !== "number" || Number.isInteger(value)) return value;
+  // Drop binary floating-point noise without rounding away cents on large totals.
+  const rounded = Number(value.toPrecision(15));
+  return Math.abs(rounded - value) <= 1e-10 ? rounded : value;
 }
-const rowEq = (a, b) => a.length === b.length && a.every((v, i) => cellEq(v, b[i]));
-const keyOf = r => JSON.stringify(r.map(v => { const n = asNum(v); return n === null ? v : Math.round(n * 10) / 10; }));
+const rowEq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const keyOf = row => JSON.stringify(row, (_, v) => typeof v === "number" && !Number.isFinite(v) ? { number: String(v) } : v);
 const sortRows = rows => rows.map(r => [keyOf(r), r]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)).map(x => x[1]);
 const rowSetEq = (a, b) => { const A = sortRows(a), B = sortRows(b); return A.length === B.length && A.every((r, i) => rowEq(r, B[i])); };
 function grade(q, res) {
@@ -344,11 +345,16 @@ function grade(q, res) {
   if (!res) return { ok: false, msg: "Your query didn't return a result. The last statement should be a SELECT." };
   if (res.columns.length !== exp.columns.length) return { ok: false, msg: `Expected ${exp.columns.length} column${exp.columns.length === 1 ? "" : "s"} (${exp.columns.join(", ")}). Yours returned ${res.columns.length}.` };
   if (res.values.length !== exp.values.length) return { ok: false, msg: `You returned ${plural(res.values.length, "row")}; the answer has ${exp.values.length}. Check your filters, GROUP BY and LIMIT.` };
-  if (q.ordered !== false && res.values.every((r, i) => rowEq(r, exp.values[i]))) return { ok: true };
-  if (q.ordered === false && rowSetEq(res.values, exp.values)) return { ok: true };
-  if (rowSetEq(res.values, exp.values)) return { ok: false, msg: "Right rows, wrong order. Re-read the sorting instructions, including tie-breakers." };
+  const numeric = exp.columns.map((_, i) => exp.values.every(row => row[i] === null || typeof row[i] === "number"));
+  const normalize = rows => rows.map(row => row.map((value, i) => gradeValue(value, numeric[i])));
+  const actual = normalize(res.values), target = normalize(exp.values);
+  if (actual.every((row, i) => rowEq(row, target[i]))) return { ok: true };
+  if (rowSetEq(actual, target)) {
+    if (q.ordered === false) return { ok: true };
+    return { ok: false, msg: "Right rows, wrong order. Re-read the sorting instructions, including tie-breakers." };
+  }
   const ms = rows => sortRows(rows.map(r => sortRows(r.map(v => [v])).map(x => x[0])));
-  const A = ms(res.values), B = ms(exp.values);
+  const A = ms(actual), B = ms(target);
   if (A.every((r, i) => rowEq(r, B[i]))) return { ok: false, msg: `The values are right but the columns are in a different order. Return: ${exp.columns.join(", ")}.` };
   return { ok: false, msg: "Row count matches, but some values don't. Check rounding, which column each value comes from, and NULL handling." };
 }
@@ -379,6 +385,7 @@ function renderFind() {
     <div class="hero-copy">
       <h1>Practise SQL interviews on <em>real Kaggle data</em>.</h1>
       <p class="lede">Search any theme you care about, load a real dataset, and work through interview-style questions from easy to hard. Then sit a timed mock interview and watch your readiness climb.</p>
+      <p class="hero-start"><button type="button" class="btn primary" data-tryq="coffee|coffee-1">Try a coffee SQL question →</button></p>
       <form class="searchbox" id="sform" role="search"><input id="sq" type="search" placeholder="Try “coffee”, “nba”, “spotify”…" aria-label="Search themes" value="${esc(lastSearch.q)}"><button type="submit" id="sbtn">Search Kaggle</button></form>
       <div class="sstatus" id="sstatus" role="status" aria-live="polite"></div>
       <div class="chips">${THEMES.map(t => `<button type="button" data-theme-q="${t}">${t}</button>`).join("")}</div>
@@ -661,7 +668,6 @@ async function renderPractice() {
   const draw = () => { $("qpanel").innerHTML = questionHTML(q, i, sorted.length, ctx); wireQuestion(q, ctx); };
   draw();
   $("rail").onclick = e => { const b = e.target.closest("button"); if (b) { S.cur[p.id] = +b.dataset.i; save(); lastResult = null; renderPractice(); } };
-  wireSchema($("view"));
 }
 
 /* ---------- Mock interview ---------- */
@@ -717,7 +723,6 @@ function drawMockQuestion() {
   wireQuestion(q, ctx);
   $("view").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => { mock.i = +b.dataset.mi; lastResult = null; drawMockQuestion(); });
   $("finish").onclick = finishMock;
-  wireSchema($("view"));
   clearInterval(tick); tick = setInterval(paintTimer, 500); paintTimer();
 }
 function paintTimer() {
@@ -795,7 +800,6 @@ function renderGuide(id) {
   const c = chapter(id) || GUIDE[0];
   $("view").innerHTML = `<div class="wrap guide"><nav class="toc win" aria-label="Chapters">${bar("contents.txt")}<div class="list">${GUIDE.map(g => `<a href="#guide-${g.id}" data-c="${g.id}" aria-current="${g.id === c.id}"><span class="n">${g.n}</span>${esc(g.title)}<span class="read">${S.reads[g.id] ? "✓" : ""}</span></a>`).join("")}</div></nav>
     <div><div class="win chapter-win">${bar(`chapter_${String(c.n).padStart(2, "0")}.md`, `<span class="meta">${Object.keys(S.reads).length}/${GUIDE.length} read</span>`)}<div class="inner">${chapterHTML(c)}</div></div><div class="actions" style="margin-top:20px">${GUIDE.indexOf(c) > 0 ? `<a class="btn" href="#guide-${GUIDE[GUIDE.indexOf(c) - 1].id}">← ${esc(GUIDE[GUIDE.indexOf(c) - 1].title)}</a>` : ""}<span class="spacer"></span>${GUIDE.indexOf(c) < GUIDE.length - 1 ? `<a class="btn primary" href="#guide-${GUIDE[GUIDE.indexOf(c) + 1].id}">${esc(GUIDE[GUIDE.indexOf(c) + 1].title)} →</a>` : ""}</div></div></div>`;
-  wireChapter($("view"));
 }
 function openDrawer(id) {
   const c = chapter(id); if (!c) return;
@@ -858,7 +862,6 @@ function renderReady() {
     ${S.mocks.length ? `<div><h3 style="font-size:22px;margin-bottom:8px">Mock interview history</h3>${mockHistory()}</div>` : ""}
     <div><button class="btn ghost" id="resetall" type="button">Reset all progress</button><span id="confirm"></span></div>
   </div>`;
-  wireChapter($("view"));
   $("copyrep").onclick = () => {
     const lines = [`QueryReady progress: readiness ${r.score}/100 (${label})`, `${solvedAll} questions solved, ${S.mocks.length} mock interviews`, "", ...CONCEPTS.map(c => `${c.title}: ${r.m[c.id].solved} solved`)];
     navigator.clipboard.writeText(lines.join("\n")).then(() => ($("copied").textContent = "Copied"), () => ($("copied").textContent = "Copy blocked by the browser"));
@@ -871,6 +874,9 @@ function renderReady() {
 }
 
 /* ---------- Boot ---------- */
+// The view element survives route changes; delegate its clicks once.
+wireSchema($("view"));
+wireChapter($("view"));
 route();
 sqlReady.catch(err => { $("view").insertAdjacentHTML("afterbegin", `<div class="wrap section"><div class="err">The SQL engine failed to load (${esc(err.message || err)}). Check your connection and reload.</div></div>`); });
 })();
