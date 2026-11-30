@@ -1,6 +1,6 @@
 /* VOICE   everyday study tool with a warm, hand-made retro-computing feel
    IDEA    a 1990s desktop at dusk: cream program windows floating over espresso and wine hills, pixel icons
-   PICTURE Tanner's query.sql artwork in the hero, plus hand-built pixel sprites and two data infographics
+   PICTURE Tanner's wave artwork in the hero, plus hand-built pixel sprites and two data infographics
    COLOUR  espresso ground, wine and rust hills, amber accent, cream windows (from Tanner's reference art)
    TYPE    Space Mono 700 display + IBM Plex Sans text + JetBrains Mono code + Silkscreen pixel labels
    LAYOUT  laptop: hero text left over the art; workspace = main column + schema window; phone: one column */
@@ -46,7 +46,7 @@ nav.tabs a:hover { color: var(--cream); border-color: var(--line); }
 nav.tabs a[aria-current="page"] { color: var(--paper-ink); background: var(--amber); border-color: var(--line-dark); box-shadow: 2px 2px 0 var(--line-dark); }
 
 /* Hero: Tanner's artwork fills the band; text sits on its flat espresso left side */
-.hero { position: relative; background: var(--bg) url("art/hero.webp") right center / cover no-repeat; border-bottom: 3px solid var(--line-dark); }
+.hero { position: relative; background: var(--bg) url("art/hero.webp?v=5") right center / cover no-repeat; border-bottom: 3px solid var(--line-dark); }
 .hero .wrap { padding-block: clamp(36px, 6vw, 84px) clamp(40px, 6vw, 92px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: min(560px, 70vh); align-items: center; }
 .hero-copy { max-width: 560px; }
 .hero h1 { font-size: clamp(34px, 4.6vw, 54px); color: var(--cream); }
@@ -56,7 +56,7 @@ nav.tabs a[aria-current="page"] { color: var(--paper-ink); background: var(--amb
 @media (max-width: 860px) {
   .hero { background: var(--bg); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 0; }
-  .hero-art { display: block; margin: 24px calc(-1 * max(4vw, 16px)) 0; height: 240px; background: url("art/hero-crop.webp") center / cover no-repeat; border-top: 3px solid var(--line-dark); }
+  .hero-art { display: none; }
 }
 .searchbox { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
 .searchbox input { flex: 1 1 240px; font-size: 17px; padding: 12px 14px; border-radius: 4px; border: 2px solid var(--line-dark); background: var(--cream); color: var(--paper-ink); box-shadow: 3px 3px 0 var(--line-dark); }
