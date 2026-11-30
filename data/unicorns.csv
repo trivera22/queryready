@@ -1,0 +1,1038 @@
+company,valuation_b,date_joined,country,city,industry,founded_year,total_raised_b,financial_stage,investors_count
+Bytedance,140.0,2017-04-07,China,Beijing,Artificial intelligence,2012,7.44,IPO,28
+SpaceX,100.3,2012-12-01,United States,Hawthorne,Other,2002,6.874,,29
+Stripe,95.0,2014-01-23,United States,San Francisco,Fintech,2010,2.901,Asset,39
+Klarna,45.6,2011-12-12,Sweden,Stockholm,Fintech,2005,3.472,Acquired,56
+Epic Games,42.0,2018-10-26,United States,Cary,Other,1991,4.377,Acquired,25
+Canva,40.0,2018-01-08,Australia,Surry Hills,Internet software & services,2012,0.5713,,26
+Checkout.com,40.0,2019-05-02,United Kingdom,London,Fintech,2012,1.83,,15
+Instacart,39.0,2014-12-30,United States,San Francisco,"Supply chain, logistics, & delivery",2012,2.686,,29
+Databricks,38.0,2019-02-05,United States,San Francisco,Data management & analytics,2013,3.497,,29
+Revolut,33.0,2018-04-26,United Kingdom,London,Fintech,2015,1.716,,31
+FTX,32.0,2021-07-20,Bahamas,Fintech,"Sequoia Capital, Thoma Bravo, Softbank",2018,1.829,Acq,40
+Fanatics,27.0,2012-06-06,United States,Jacksonville,E-commerce & direct-to-consumer,1995,4.19,,21
+Chime,25.0,2019-03-05,United States,San Francisco,Fintech,2013,2.599,Divestiture,24
+BYJU's,21.0,2017-07-25,India,Bengaluru,Edtech,2008,5.183,,45
+Xiaohongshu,20.0,2016-03-31,China,Shanghai,E-commerce & direct-to-consumer,2013,0.9175,,9
+J&T Express,20.0,2021-04-07,Indonesia,Jakarta,"Supply chain, logistics, & delivery",2015,4.653,,9
+Miro,17.5,2022-01-05,United States,San Francisco,Internet software & services,2011,0.475,,18
+Yuanfudao,15.5,2017-05-31,China,Beijing,Edtech,2012,4.044,Acquired,18
+DJI Innovations,15.0,2015-01-23,China,Shenzhen,Hardware,2006,1.135,,7
+SHEIN,15.0,2018-07-03,China,Shenzhen,E-commerce & direct-to-consumer,2008,0.5534,,8
+goPuff,15.0,2020-10-08,United States,Philadelphia,E-commerce & direct-to-consumer,2013,3.397,,16
+Yuanqi Senlin,15.0,2020-03-01,China,Beijing,Consumer & retail,2016,0.7213,,13
+Ripple,15.0,2019-12-20,United States,San Francisco,Fintech,2012,0.2939,Acq,34
+Plaid,13.4,2018-12-11,United States,San Francisco,Fintech,2012,0.7348,,24
+OpenSea,13.3,2021-07-20,United States,New York,E-commerce & direct-to-consumer,2017,0.4251,,26
+Grammarly,13.0,2019-10-10,United States,San Francisco,Internet software & services,2009,0.4,,8
+Devoted Health,12.6,2018-10-16,United States,Waltham,Health,2017,1.969,,16
+Faire,12.4,2019-10-30,United States,San Francisco,Artificial intelligence,2017,1.096,,14
+Brex,12.3,2018-10-05,United States,San Francisco,Fintech,2017,1.49,,28
+JUUL Labs,12.0,2017-12-20,United States,San Francisco,Consumer & retail,2015,1.49,,28
+Bitmain Technologies,12.0,2018-07-06,China,Beijing,Hardware,2015,1.49,,28
+Biosplice Therapeutics,12.0,2018-08-06,United States,San Diego,Health,2008,0.5615,,10
+GoodLeap,12.0,2021-10-13,United States,Roseville,Internet software & services,2003,1.8,,8
+Airtable,11.7,2018-11-15,United States,San Francisco,Internet software & services,2013,1.353,,41
+ZongMu Technology,11.4,2021-06-03,China,Shanghai,Auto & transportation,2013,0.2108,,19
+Global Switch,11.1,2016-12-22,United Kingdom,London,Hardware,1998,6.255,,6
+Celonis,11.0,2018-06-26,Germany,Munich,Data management & analytics,2011,1.368,,13
+Bolt,11.0,2021-10-08,United States,San Francisco,Fintech,2014,0.963,,37
+Alchemy,10.2,2021-10-28,United States,San Francisco,Fintech,2017,0.545,,27
+Weilong,10.88,2021-05-08,China,Luohe,Consumer & retail,,0.5597,,7
+Swiggy,10.7,2018-06-21,India,Bengaluru,"Supply chain, logistics, & delivery",2014,3.571,Acquired,36
+Lalamove,10.0,2019-02-21,Hong Kong,Cheung Sha Wan,"Supply chain, logistics, & delivery",2013,2.475,,15
+Figma,10.0,2020-04-30,United States,San Francisco,Internet software & services,2012,0.3335,,20
+Gusto,10.0,2015-12-18,United States,San Francisco,Fintech,2011,0.6911,,70
+reddit,10.0,2017-07-31,United States,San Francisco,Internet software & services,2005,1.326,Acquired,33
+Talkdesk,10.0,2018-10-03,United States,San Francisco,Internet software & services,2011,0.5048,,19
+Notion Labs,10.0,2020-04-01,United States,San Francisco,Internet software & services,2016,0.342,,17
+Thrasio,10.0,2020-07-15,United States,Walpole,Other,2018,3.396,Acquired,22
+Digital Currency Group,10.0,2021-11-01,United States,New York,Finttech,2018,3.396,Acquired,22
+OutSystems,9.5,2018-06-05,United States,Boston,Internet software & services,2001,0.572,,13
+ServiceTitan,9.5,2018-11-14,United States,Glendale,Internet software & services,2012,1.099,,16
+HEYTEA,9.28,2019-07-01,China,Shenzhen,Other,2012,0.5792,,13
+N26,9.23,2019-01-10,Germany,Berlin,Fintech,2013,1.722,,21
+Klaviyo,9.2,2020-11-17,United States,Boston,Internet software & services,2012,0.6785,,15
+Northvolt,9.08,2019-06-12,Sweden,Stockholm,Other,2016,6.162,,54
+Tanium,9.0,2015-03-31,United States,Kirkland,Cybersecurity,2007,1.17,,15
+Chehaoduo,9.0,2016-03-12,China,Beijing,E-commerce & direct-to-consumer,2015,4.304,,35
+Niantic,9.0,2017-11-24,United States,San Francisco,Mobile & telecommunications,2015,0.77,,22
+OYO Rooms,9.6,2018-09-25,India,Gurugram,Travel,2012,3.114,,20
+Rapyd,8.75,2019-12-03,United Kingdom,London,Fintech,2016,0.775,,21
+Kavak,8.7,2020-10-01,Mexico,Lerma de Villada,E-commerce & direct-to-consumer,2016,1.188,,16
+Snyk,8.6,2020-01-21,United States,Boston,Cybersecurity,2015,1.026,,26
+Nuro,8.6,2019-02-11,United States,Mountain View,Auto & transportation,2016,2.132,,11
+Bolt,8.4,2018-05-29,Estonia,Tallinn,Auto & transportation,2013,1.971,,28
+Lacework,8.3,2021-01-07,United States,San Jose,Cybersecurity,2015,1.907,,19
+Tipalti,8.3,2020-10-06,United States,San Mateo,Fintech,2010,0.556,,10
+Tempus,8.1,2018-03-21,United States,Chicago,Health,2015,1.07,,10
+Xingsheng Selected,8.0,2020-07-22,China,Changsha,E-commerce & direct-to-consumer,2009,5.04,,14
+Dream11,8.0,2019-04-09,India,Mumbai,Internet software & services,2007,1.165,,15
+Fireblocks,8.0,2021-07-27,United States,New York,Fintech,2018,1.039,,27
+Ramp,8.0,2021-03-29,United States,New York,Fintech,2019,0.827,,18
+Flexport,8.0,2018-04-30,United States,San Francisco,"Supply chain, logistics, & delivery",2013,2.237,,28
+Caris Life Sciences,7.83,2021-05-17,United States,Irving,Health,1996,1.314,,17
+Dapper Labs,7.6,2021-03-30,Canada,Vancouver,Fintech,2018,0.6719,,85
+Hopin,7.75,2020-11-10,United Kingdom,London,Internet software & services,,0.6719,,85
+Getir,7.5,2021-03-26,Turkey,Istanbul,E-commerce & direct-to-consumer,2015,1.172,,15
+Netskope,7.5,2018-11-13,United States,Santa Clara,Cybersecurity,2012,1.04,,13
+Razorpay,7.5,2020-10-11,India,Bengaluru,Fintech,2013,0.7416,,24
+Toss,7.4,2018-12-09,South Korea,Seoul,Fintech,2013,0.8442,,17
+Carta,7.4,2019-05-06,United States,San Francisco,Fintech,2012,1.158,Acquired,32
+Scale AI,7.3,2019-08-05,United States,San Francisco,Artificial intelligence,2018,,,1
+Argo AI,7.25,2019-07-12,United States,Pittsburgh,Artificial intelligence,,0.5,,2
+Gong,7.25,2020-08-12,United States,Palo Alto,Artificial intelligence,2015,0.583,,13
+TripActions,7.25,2018-11-08,United States,Palo Alto,Travel,2015,1.04,,13
+Gemini,7.1,2021-11-19,United States,New York,Fintech,2015,0.4,,15
+We Doctor,7.0,2015-09-22,China,Hangzhou,Health,2010,1.786,,16
+Discord,7.0,2018-04-20,United States,San Francisco,Internet software & services,2012,0.9793,,28
+Ro,7.0,2020-07-27,United States,New York,Health,2017,1.027,,27
+Automation Anywhere,6.8,2018-07-02,United States,San Jose,Artificial intelligence,2003,0.84,,8
+1Password,6.8,2021-07-08,Canada,Toronto,Cybersecurity,2005,0.9201,,30
+Ziroom,6.6,2018-01-17,China,Beijing,E-commerce & direct-to-consumer,2011,2.121,,12
+National Stock Exchange of India,6.5,2020-07-01,India,Mumbai,Fintech,1992,0.1495,IPO,7
+Mollie,6.5,2020-09-08,Netherlands,Amsterdam,Fintech,2004,0.9343,,12
+Rippling,6.5,2020-08-04,United States,San Francisco,Internet software & services,2017,0.4471,,15
+Ola Cabs,7.5,2014-10-27,India,Bengaluru,Auto & transportation,,,,8
+DataRobot,6.3,2019-07-29,United States,Boston,Artificial intelligence,2012,1.089,,36
+Personio,6.3,2021-01-19,Germany,Munich,Internet software & services,2015,0.5248,,17
+Upgrade,6.28,2018-02-12,United States,San Francisco,Fintech,2016,0.5625,,23
+Hinge Health,6.2,2021-01-06,United States,San Francisco,Health,2015,0.8538,,13
+Black Unicorn Factory,6.1,2021-05-20,United States,Los Angeles,Other,2020,0.645,,1
+Benchling,6.1,2021-04-14,United States,San Francisco,Internet software & services,2012,0.412,,29
+Royole Corporation,6.0,2015-08-18,China,Shenzhen,Hardware,2012,1.414,,32
+Better.com,6.0,2020-11-10,United States,New York,Fintech,2018,0.0014,,2
+Wiz,6.0,2021-03-17,Israel,Tel Aviv,Cybersecurity,2020,0.6,,10
+iCapital Network,6.0,2021-07-27,United States,New York,Fintech,2013,0.7292,,28
+Pine Labs,6.0,2020-01-24,India,Noida,Fintech,1998,1.077,,25
+6Sense,5.2,2021-03-30,United States,San Francisco,Artificial intelligence,2013,0.424,,19
+Attentive,5.99,2020-09-23,United States,Hoboken,Mobile & telecommunications,2016,0.8645,,12
+Easyhome,5.78,2018-02-12,China,Beijing,Consumer & retail,1999,2.085,IPO,12
+Lianjia,5.77,2016-04-07,China,Beijing,E-commerce & direct-to-consumer,2001,1.701,IPO,15
+Vice Media,5.7,2011-04-02,United States,Brooklyn,Internet software & services,1994,1.555,Acquired,14
+Cityblock Health,5.7,2020-12-10,United States,Brooklyn,Health,2017,0.8913,,17
+Workato,5.7,2021-01-12,United States,Mountain View,Internet software & services,2013,0.415,,11
+Back Market,5.7,2021-05-18,France,Paris,E-commerce & direct-to-consumer,2014,1.021,,12
+RELEX Solutions,5.7,2022-02-17,Finland,Helsinki,"Supply chain, logistics, & delivery",2005,0.7924,,4
+Postman,5.6,2020-06-11,United States,San Francisco,Internet software & services,2014,0.433,,8
+FiveTran,5.6,2020-06-30,United States,Oakland,Data management & analytics,2012,0.728,,8
+Pony.ai,5.3,2018-07-11,United States,Fremont,Artificial intelligence,2016,1.093,,25
+Trade Republic,5.3,2021-05-20,Germany,Berlin,Fintech,2015,0.9869,,7
+Rappi,5.25,2018-08-31,Colombia,Bogota,"Supply chain, logistics, & delivery",2015,2.248,,35
+Collibra,5.25,2019-01-29,Belgium,Brussels,Data management & analytics,2008,0.5959,,13
+Blockchain.com,5.2,2021-02-17,United Kingdom,London,Fintech,2011,0.4905,Acq,22
+OneTrust,5.1,2019-07-11,United States,Atlanta,Internet software & services,2016,0.9373,,5
+QuintoAndar,5.1,2019-09-09,Brazil,Campinas,E-commerce & direct-to-consumer,2012,0.7557,,16
+C6 Bank,5.05,2020-12-02,Brazil,Sao Paulo,Fintech,,0.7557,,16
+United Imaging Healthcare,5.0,2017-09-15,China,Shanghai,Health,2011,0.5,,6
+Hello TransTech,5.0,2018-06-01,China,Shanghai,Auto & transportation,2016,2.701,,13
+Deel,5.5,2021-04-21,United States,San Francisco,Fintech,2018,0.6251,,19
+Airwallex,5.5,2019-03-25,Australia,Melbourne,Fintech,2015,0.802,,23
+Mambu,5.5,2021-01-06,Netherlands,Amsterdam,Fintech,2011,0.4455,,10
+Horizon Robotics,5.0,2019-02-27,China,Beijing,Artificial intelligence,2015,2.2,,56
+WM Motor,5.0,2019-03-08,China,Shanghai,Auto & transportation,2015,5.987,,35
+Howden Group Holdings,5.0,2020-09-29,United Kingdom,London,Other,1994,0.1873,Take,4
+SambaNova Systems,5.0,2021-04-13,United States,Palo Alto,Data management & analytics,2017,1.132,,10
+ZEPZ,5.0,2021-08-23,United Kingdom,London,Fintech,2010,0.692,,9
+OakNorth Bank,5.0,2017-10-12,United Kingdom,London,Fintech,2015,0.9905,Acq,10
+Moon Active,5.0,2020-01-26,Israel,Tel Aviv,Mobile & telecommunications,2015,0.9905,Acq,10
+OfBusiness,5.0,2021-07-31,India,Gurgaon,E-commerce & direct-to-consumer,2015,0.8555,,14
+Cockroach Labs,5.0,2021-01-12,United States,New York,Data management & analytics,2015,0.6329,,17
+Qonto,5.0,2022-01-11,France,Paris,Fintech,2016,0.7034,,17
+Ola Electric Mobility,5.0,2019-07-02,India,Bengaluru,Auto & transportation,2019,0.8223,,20
+Icertis,5.0,2019-07-17,United States,Bellevue,Artificial intelligence,2009,0.3715,,12
+Hopper,5.0,2021-03-24,Canada,Montreal,Travel,2007,0.6142,,18
+Meesho,4.9,2021-04-05,India,Bengaluru,Internet software & services,2015,1.061,,26
+Cerebral,4.8,2021-06-10,United States,San Francisco,Health,2020,,,1
+Creditas,4.8,2020-12-18,Brazil,Sao Paulo,Fintech,2012,0.8674,Acquired,25
+Chipone,4.73,2021-12-20,China,Beijing,Hardware,,1.024,,30
+Pleo,4.7,2021-07-06,Denmark,Copenhagen,Fintech,2015,0.4288,,16
+Anduril,4.6,2019-09-11,United States,Irvine,Artificial intelligence,2017,0.8285,,14
+Lyra Health,5.85,2020-08-25,United States,Burlingame,Health,2015,0.9061,,22
+Dataiku,4.6,2019-12-04,United States,New York,Internet software & services,2013,0.6466,,16
+Checkr,4.6,2019-09-19,United States,San Francisco,Internet software & services,2014,0.559,,24
+Color,4.6,2021-01-04,United States,Burlingame,Health,2013,0.496,,25
+Meizu Technology,4.58,2014-07-23,China,Zhuhai,Hardware,2003,0.9431,IPO,4
+Vinted,4.53,2019-11-27,Lithuania,Vilnius,E-commerce & direct-to-consumer,2008,0.5622,,9
+VIPKid,4.5,2016-08-04,China,Beijing,Edtech,2013,0.9755,,12
+Socure,4.5,2021-03-16,United States,New York,Cybersecurity,2012,0.6482,,22
+Monzo,4.5,2018-10-31,United Kingdom,London,Fintech,2000,,,2
+UBTECH Robotics,4.58,2016-07-25,China,Shenzhen,Hardware,2012,0.6456,IPO,22
+Outreach,4.4,2019-04-16,United States,Seattle,Internet software & services,2011,0.4898,,27
+WeRide,4.4,2020-12-23,China,Guangzhou,Auto & transportation,2017,0.789,,30
+BetterUp,4.7,2021-02-25,United States,San Francisco,Internet software & services,2013,0.5669,,18
+Arctic Wolf Networks,4.3,2020-10-22,United States,Eden Prairie,Cybersecurity,2012,0.4983,,14
+Sorare,4.3,2021-09-21,France,Paris,E-commerce & direct-to-consumer,2019,0.7371,,24
+Relativity Space,4.2,2020-11-23,United States,Inglewood,Other,2016,1.385,,35
+Miaoshou Doctor,4.25,2019-06-27,China,Beijing,E-commerce & direct-to-consumer,2015,0.9711,,21
+Chainalysis,4.2,2020-11-23,United States,New York,Fintech,2014,0.3667,,25
+ThoughtSpot,4.2,2018-05-08,United States,Sunnyvale,Internet software & services,2012,0.6737,,20
+Globalization Partners,4.2,2022-01-24,United States,Boston,Internet software & services,2012,0.3535,,5
+dbt Labs,4.2,2021-06-30,United States,Philadelphia,Data management & analytics,2016,0.4159,,12
+SSENSE,4.15,2021-06-08,Canada,Montreal,E-commerce & direct-to-consumer,,0.4159,,12
+Dataminr,4.1,2018-06-04,United States,New York,Artificial intelligence,2009,1.044,,35
+BitPanda,4.11,2021-03-16,Austria,Vienna,Fintech,2014,0.4974,,12
+Weee!,4.1,2021-03-16,United States,Fremont,"Supply chain, logistics, & delivery",2015,0.8363,,14
+Houzz,4.0,2014-09-30,United States,Palo Alto,E-commerce & direct-to-consumer,2008,0.6136,,18
+CRED,4.01,2021-04-06,India,Bengaluru,Fintech,,0.6136,,18
+Yello Mobile,4.0,2014-11-11,South Korea,Seoul,Mobile & telecommunications,2012,0.2161,Divestiture,8
+MEGVII,4.0,2017-10-31,China,Beijing,Artificial intelligence,2011,1.358,,18
+Greensill,4.0,2018-07-16,United Kingdom,London,Fintech,2011,1.705,Management,2
+Impossible Foods,4.0,2019-05-13,United States,Redwood City,Consumer & retail,2011,2.006,,38
+Radiology Partners,4.0,2019-07-19,United States,El Segundo,Health,2012,1.347,,4
+Next Insurance,4.0,2019-10-07,United States,Palo Alto,Fintech,2016,0.881,,17
+Patreon,4.0,2020-09-02,United States,San Francisco,Internet software & services,2013,0.4121,Acquired,28
+PointClickCare,4.0,2021-01-07,Canada,Mississauga,Internet software & services,2000,0.0869,,3
+Zapier,4.0,2021-01-14,United States,Sunnyvale,Internet software & services,,0.0026,,6
+Clubhouse,4.0,2021-01-24,United States,San Francisco,Mobile & telecommunications,,0.0026,,6
+BrowserStack,4.0,2021-06-16,Ireland,Dublin,Internet software & services,2011,0.25,,3
+Olive,4.0,2020-12-01,United States,Columbus,Internet software & services,2012,0.8588,Divestiture,16
+Rubrik,4.0,2017-04-28,United States,Palo Alto,Data management & analytics,2014,0.553,,10
+Melio,4.0,2021-01-25,United States,New York,Fintech,2018,0.504,,13
+Vuori,4.0,2021-10-13,United States,Carlsbad,E-commerce & direct-to-consumer,2015,0.802,,23
+ClickUp,4.0,2020-12-15,United States,San Diego,Internet software & services,2017,0.535,,6
+Cerebras Systems,4.0,2018-11-14,United States,Los Altos,Hardware,2016,0.718,,14
+Farmers Business Network,4.0,2020-08-03,United States,San Carlos,Other,2014,0.7396,,21
+Branch,4.0,2018-09-10,United States,Redwood City,Mobile & telecommunications,2014,0.542,,15
+Aurora Solar,4.0,2021-05-24,United States,San Francisco,Internet software & services,2013,0.5204,,9
+Medlinker,3.92,2018-07-31,China,Chengdu,Health,2014,0.7647,,10
+Intarcia Therapeutics,3.8,2014-04-01,United States,Boston,Health,1995,1.487,,38
+StockX,3.8,2019-06-26,United States,Detroit,E-commerce & direct-to-consumer,2016,0.52,,30
+MessageBird,3.8,2020-10-08,Netherlands,Amsterdam,Mobile & telecommunications,2011,1.1,,15
+Guild Education,3.75,2019-11-13,United States,Denver,Internet software & services,2015,0.3765,,25
+Articulate,3.75,2021-07-01,United States,New York,Edtech,2015,0.3765,,25
+FalconX,3.75,2021-08-10,United States,San Mateo,Fintech,2018,0.277,,15
+Dutchie,3.75,2021-03-16,United States,Bend,E-commerce & direct-to-consumer,2017,0.603,,14
+Cohesity,3.7,2018-06-11,United States,San Jose,Data management & analytics,2013,0.66,,22
+VAST Data,3.7,2020-04-16,United States,New York,Data management & analytics,2016,0.263,,11
+GOAT,3.7,2020-09-23,United States,Culver City,E-commerce & direct-to-consumer,2015,0.4916,,28
+Noom,3.7,2021-05-24,United States,New York,Health,2006,0.6278,,28
+Redwood Materials,3.7,2021-07-28,United States,Carson City,Other,2017,0.792,,12
+Papaya Global,3.7,2021-03-04,United States,New York,Internet software & services,2016,0.438,,16
+ShareChat,3.7,2021-04-08,India,Bengaluru,Internet software & services,2015,1.277,,22
+Relativity,3.6,2021-03-18,United States,Chicago,Internet software & services,2001,0.125,,2
+Whoop,3.6,2020-10-28,United States,Boston,E-commerce & direct-to-consumer,2012,0.4044,,36
+Applied Intuition,3.6,2020-10-22,United States,Sunnyvale,Data management & analytics,2017,0.34,,21
+Course Hero,3.6,2020-02-12,United States,Redwood City,Edtech,2006,0.4757,,17
+Otto Bock HealthCare,3.52,2017-06-24,Germany,Duderstadt,Health,1919,0.8155,,2
+Indigo Ag,3.5,2017-09-26,United States,Boston,Artificial intelligence,2014,1.177,,10
+HyalRoute,3.5,2020-05-26,Singapore,Mobile & telecommunications,Kuang-Chi,2015,0.2631,,1
+Rec Room,3.5,2021-03-23,United States,Seattle,Internet software & services,2016,0.2948,,13
+Digit Insurance,3.5,2021-01-15,India,Bengaluru,Fintech,2016,0.4242,,15
+Commure,3.5,2021-09-13,United States,San Francisco,Internet software & services,2017,0.7439,,2
+Mirakl,3.5,2020-09-22,France,Paris,E-commerce & direct-to-consumer,2011,0.948,,6
+Coalition,3.5,2021-03-16,United States,San Francisco,Cybersecurity,2017,0.52,,14
+Tekion,3.5,2020-10-21,United States,San Ramon,Internet software & services,2016,0.4,,14
+Celsius Network,3.5,2021-10-12,United States,Hoboken,Fintech,2017,0.7788,,4
+GoStudent,3.5,2021-06-22,Austria,Vienna,Edtech,2017,0.6848,,13
+Highspot,3.5,2021-02-22,United States,Seattle,Internet software & services,2013,0.6529,,13
+Handshake,3.5,2021-05-12,United States,San Francisco,Internet software & services,2014,0.4305,,16
+ChargeBee Technologies,3.5,2021-04-20,United States,Walnut,Fintech,2011,0.4686,,6
+Flock Safety,3.5,2021-07-13,United States,Atlanta,Hardware,2017,0.3821,,15
+Unacademy,3.44,2020-09-02,India,Bengaluru,Edtech,2015,0.8757,,34
+MoonPay,3.4,2021-11-22,United States,Miami,Fintech,2019,0.555,,6
+Upstox,3.4,2021-11-29,India,Mumbai,Fintech,2010,0.054,,4
+Youxia Motors,3.35,2018-04-02,China,Shanghai,Auto & transportation,2014,1.326,,7
+OwnBackup,3.35,2021-01-28,United States,Englewood Cliffs,Data management & analytics,2015,0.5072,,12
+Starburst,3.35,2021-01-06,United States,Boston,Data management & analytics,1999,,,1
+Cloudwalk,3.32,2018-10-08,China,Guangzhou,Artificial intelligence,2015,0.7788,,38
+ECARX,3.31,2020-10-26,China,Wuhan,Auto & transportation,2016,0.4437,,6
+Sila Nanotechnologies,3.3,2019-04-16,United States,Alameda,Other,2011,0.9308,,15
+Scopely,3.3,2019-10-29,United States,Culver City,Mobile & telecommunications,2011,0.9985,Acquired,53
+Komodo Health,3.3,2020-05-22,United States,San Francisco,Health,2014,0.315,,10
+Kurly,3.3,2021-07-09,South Korea,Seoul,"Supply chain, logistics, & delivery",2014,0.7699,,20
+Cars24,3.3,2020-11-24,India,Gurgaon,E-commerce & direct-to-consumer,2015,1.296,,30
+BlockDaemon,3.25,2021-09-21,United States,Los Angeles,Fintech,2016,0.4015,,34
+Dadi Cinema,3.24,2016-05-11,China,Shenzhen,Other,2006,0.154,,1
+Thumbtack,3.2,2015-09-29,United States,San Francisco,E-commerce & direct-to-consumer,2008,0.6988,,26
+Cedar,3.2,2021-03-09,United States,New York,Fintech,2016,0.3508,,16
+Eruditus Executive Education,3.2,2021-08-12,India,Mumbai,Edtech,2010,0.5935,,13
+Blockstream,3.2,2021-08-24,Canada,Vancouver,Fintech,2014,0.311,,23
+ConsenSys,3.2,2021-11-17,United States,New York,Fintech,2014,0.2825,,24
+Innovaccer,3.2,2021-02-19,United States,San Francisco,Health,2014,0.3757,,27
+Ironclad,3.2,2022-01-18,United States,Sacramento,Internet software & services,2014,0.3311,,10
+Skims,3.2,2021-04-09,United States,Los Angeles,E-commerce & direct-to-consumer,2019,0.394,,5
+PsiQuantum,3.15,2021-07-27,United States,Palo Alto,Hardware,2016,0.7285,,10
+SpotOn,3.15,2021-05-26,United States,San Francisco,Fintech,2017,0.6,,13
+Udaan,3.1,2018-09-04,India,Bengaluru,"Supply chain, logistics, & delivery",2016,1.447,,21
+HighRadius,3.1,2020-01-07,United States,Houston,Fintech,2006,0.475,,11
+Nuvemshop,3.1,2021-08-17,Brazil,Sao Paulo,E-commerce & direct-to-consumer,2011,0.6283,,24
+DailyHunt,3.1,2020-12-22,India,Bengaluru,Internet software & services,2007,0.8687,,24
+Yixia,3.0,2015-11-24,China,Beijing,Mobile & telecommunications,2011,0.775,,10
+Traveloka,3.0,2017-01-01,Indonesia,Jakarta,Travel,2012,1.17,,8
+SouChe Holdings,3.0,2017-11-01,China,Hangzhou,E-commerce & direct-to-consumer,2012,1.282,,22
+BGL Group,3.0,2017-11-24,United Kingdom,Peterborough,Fintech,1992,0.9,Divestiture,1
+Circle,3.0,2018-05-15,United States,Boston,Fintech,2013,0.7125,Divestiture,34
+Zuoyebang,3.0,2018-07-18,China,Beijing,Edtech,2014,3.435,,17
+Delhivery,3.0,2019-02-27,India,Gurgaon,"Supply chain, logistics, & delivery",2011,1.361,,16
+FlixMobility,3.0,2019-07-18,Germany,Munich,Auto & transportation,2013,1.211,,16
+Wildlife Studios,3.0,2019-12-05,Brazil,Sao Paulo,Other,2011,0.18,,9
+ApplyBoard,3.0,2020-05-05,Canada,Kitchener,Edtech,2015,0.4799,,19
+Forter,3.0,2020-11-19,United States,New York,Cybersecurity,2013,0.525,,17
+Calendly,3.0,2021-01-26,United States,Atlanta,Internet software & services,2013,0.3506,,4
+BlockFi,3.0,2021-03-11,United States,Jersey City,Fintech,2017,0.5128,,44
+ActiveCampaign,3.0,2021-04-21,United States,Chicago,Internet software & services,2003,0.36,,4
+CMR Surgical,3.0,2019-09-17,United Kingdom,Cambridge,Health,2014,0.9863,,14
+Lucid Software,3.0,2021-06-29,United States,South Jordan,Internet software & services,2010,0.166,,14
+Age of Learning,3.0,2016-05-03,United States,Glendale,Edtech,2007,0.4815,,4
+Carbon Health,3.0,2021-07-21,United States,San Francisco,Health,2015,0.5232,,36
+Contentful,3.0,2021-07-28,Germany,Berlin,Internet software & services,2013,0.331,,13
+LaunchDarkly,3.0,2021-07-28,United States,Oakland,Internet software & services,2014,0.3303,,13
+Seismic,3.0,2018-12-18,United States,San Diego,Internet software & services,2010,0.4265,,8
+Grafana Labs,3.0,2021-08-24,United States,New York,Internet software & services,2014,0.3302,,5
+Gorillas,3.1,2021-03-25,Germany,Berlin,E-commerce & direct-to-consumer,2020,1.335,,14
+Sky Mavis,3.0,2021-10-04,Vietnam,Ho Chi Minh City,Internet software & services,2019,0.161,,18
+Outschool,3.0,2021-04-14,United States,San Francisco,Edtech,2015,0.24,,13
+TradingView,3.0,2021-10-14,United States,Westerville,Fintech,2011,0.3394,,10
+Groww,3.0,2021-04-07,India,Bengaluru,Fintech,2017,0.3999,,17
+Podium,3.0,2020-04-07,United States,Lehi,Internet software & services,2014,0.4222,,12
+Via,3.3,2020-03-30,United States,New York,Auto & transportation,2012,0.6971,,23
+Anchorage Digital,3.0,2021-12-15,United States,San Francisco,Fintech,2017,0.487,,28
+Inxeption,3.0,2022-01-13,United States,San Francisco,Fintech,2017,0.4865,,5
+Lattice,3.0,2021-03-23,United States,San Francisco,Internet software & services,2015,0.3293,,17
+Flutterwave,3.0,2021-03-09,United States,San Francisco,Fintech,2016,0.4747,,41
+Amber Group,3.0,2021-06-21,Hong Kong,Fintech,"Tiger Global Management, Tiger Brokers, DCM Ventures",2015,0.328,,18
+Kraken,2.92,2019-06-25,United States,San Francisco,Fintech,2011,0.0186,,11
+OpenAI,2.92,2019-07-22,United States,San Francisco,Artificial intelligence,2015,1.25,,6
+Ovo,2.9,2019-03-14,Indonesia,Jakarta,Fintech,2017,0.116,Acquired,3
+Workrise,2.9,2019-09-30,United States,Austin,Internet software & services,2014,0.7525,,16
+Loft,2.9,2020-01-03,Brazil,Sao Paulo,E-commerce & direct-to-consumer,2018,0.788,,34
+BharatPe,2.85,2021-07-30,India,New Delhi,Fintech,2018,0.7023,,22
+DriveWealth,2.85,2021-08-20,United States,Chatham,Fintech,2012,0.5377,,13
+Flink,2.85,2021-12-01,Germany,Berlin,E-commerce & direct-to-consumer,2021,1.042,,10
+Meicai,2.8,2016-06-22,China,Beijing,Mobile & telecommunications,2014,0.6516,,9
+ContentSquare,2.8,2021-05-25,France,Paris,Internet software & services,2012,0.812,,11
+Zipline,2.8,2019-05-20,United States,South San Francisco,"Supply chain, logistics, & delivery",2014,0.4872,,37
+Graphcore,2.77,2018-12-18,United Kingdom,Bristol,Artificial intelligence,2016,0.682,,29
+Illumio,2.75,2015-04-14,United States,Sunnyvale,Cybersecurity,2013,0.5571,,18
+Convoy,2.75,2018-09-21,United States,Seattle,"Supply chain, logistics, & delivery",2015,0.6755,,43
+MasterClass,2.75,2021-05-13,United States,San Francisco,Edtech,2015,0.4614,,31
+Dream Games,2.75,2021-06-30,Turkey,Istanbul,Mobile & telecommunications,2019,0.4672,,6
+Transmit Security,2.74,2021-06-22,Israel,Tel Aviv,Cybersecurity,2014,0.583,,11
+Hozon Auto,3.95,2021-10-25,China,Shanghai,Auto & transportation,2014,3.146,,13
+Tradeshift,2.7,2018-05-30,United States,San Francisco,Fintech,2009,1.103,,28
+Nextiva,2.7,2021-09-14,United States,Scottsdale,Internet software & services,2008,0.2075,,2
+o9 Solutions,2.7,2020-04-28,United States,Dallas,Artificial intelligence,2009,0.42,,3
+ManoMano,2.6,2021-07-05,France,Paris,E-commerce & direct-to-consumer,2013,0.7087,,12
+Sourcegraph,2.62,2021-07-13,United States,San Francisco,Internet software & services,2013,0.223,,8
+Pendo,2.6,2019-10-17,United States,Raleigh,Internet software & services,2013,0.3592,,18
+Plume,2.6,2021-02-23,United States,Palo Alto,Internet software & services,2015,0.7129,,15
+Moglix,2.6,2021-05-17,Singapore,E-commerce & direct-to-consumer,"Jungle Ventures, Accel, Venture Highway",2015,0.4707,,16
+Xinchao Media,2.0,2018-04-09,China,Chengdu,Internet software & services,2007,1.33,IPO,8
+JumpCloud,2.62,2021-09-13,United States,Louisville,Data management & analytics,2012,0.4184,,20
+Vista Global,2.5,2017-08-23,United Arab Emirates,Dubai,Other,2004,0.4184,,20
+BYTON,2.5,2018-04-20,China,Nanjing,Auto & transportation,2016,1.208,,11
+Acronis,2.5,2019-09-18,Switzerland,Schaffhausen,Cybersecurity,2003,0.4275,,8
+Side,2.5,2021-03-22,United States,San Francisco,Internet software & services,2017,0.2628,,10
+Lenskart,2.5,2019-12-20,India,Faridabad,E-commerce & direct-to-consumer,2008,0.6759,Acquired,18
+Infra.Market,2.5,2021-02-25,India,Thane,E-commerce & direct-to-consumer,2016,0.3814,,26
+Varo Bank,2.5,2021-09-09,United States,San Francisco,Fintech,2015,0.9913,,14
+Cato Networks,2.5,2020-11-17,Israel,Tel Aviv,Cybersecurity,2015,0.512,,10
+Aura,2.5,2021-06-09,United States,Burlington,Cybersecurity,2019,0.5618,,6
+Vercel,2.5,2021-06-23,United States,San Francisco,Internet software & services,2015,0.313,,16
+Sysdig,2.5,2021-04-28,United States,San Francisco,Cybersecurity,2013,0.7282,,12
+Zetwerk,2.5,2021-08-20,India,Bengaluru,Internet software & services,2018,0.6567,,24
+Uniphore,2.5,2022-02-16,United States,Palo Alto,Artificial Intelligence,2008,0.6266,,25
+Somatus,2.5,2022-02-23,United States,McLean,Health,2016,0.465,,14
+Uala,2.45,2021-08-13,Argentina,Buenos Aires,Fintech,2017,0.608,,21
+Mobile Premier League,2.45,2021-09-15,India,Bengaluru,Internet software & services,2018,0.3777,,30
+Cybereason,2.44,2019-08-06,United States,Boston,Cybersecurity,2012,0.7136,,8
+Cgtz,2.41,2017-02-21,China,Hangzhou,Fintech,2014,0.5359,,4
+Star Charge,2.41,2021-05-19,China,Changzhou,Auto & transportation,2014,0.1256,,9
+Carbon,2.4,2015-08-20,United States,Redwood City,Hardware,2013,0.692,,24
+PolicyBazaar,2.4,2019-05-06,India,Gurgaon,Fintech,2008,0.6338,,22
+Paxos,2.4,2021-04-29,United States,New York,Fintech,,,,1
+Exabeam,2.4,2021-06-01,United States,Foster City,Cybersecurity,2013,0.39,,9
+BitSight Technologies,2.4,2021-09-13,United States,Boston,Cybersecurity,2013,0.39,,9
+Trumid,2.4,2020-07-15,United States,New York,Fintech,2014,0.7117,,22
+ABL Space Systems,2.4,2021-03-25,United States,El Segundo,Other,2017,0.4835,,9
+Project44,2.62,2021-06-01,United States,Chicago,"Supply chain, logistics, & delivery",2014,0.9288,,20
+Bought By Many,2.35,2021-06-01,United Kingdom,London,Fintech,2012,0.4773,,8
+Jobandtalent,2.35,2021-12-01,Spain,Madrid,Internet software & services,2009,1.072,,20
+WEMAKEPRICE,2.34,2015-09-09,South Korea,Seoul,E-commerce & direct-to-consumer,2009,0.4866,,3
+Biren Technology,2.32,2020-08-18,China,Shanghai,Hardware,2019,0.2882,,32
+Voodoo,2.31,2020-08-17,France,Paris,Other,2013,0.57,,3
+Uptake,2.3,2015-10-27,United States,Chicago,Artificial intelligence,2014,0.317,,8
+KeepTruckin,2.3,2019-04-23,United States,San Francisco,"Supply chain, logistics, & delivery",2013,0.4173,,8
+Skydance Media,2.3,2020-02-11,United States,Santa Monica,Other,2010,2.075,,4
+Greenlight,2.3,2020-09-24,United States,Atlanta,Fintech,2014,0.5565,,22
+Bowery Farming,2.3,2021-05-25,United States,New York,Other,2015,0.6309,,31
+Odoo,2.3,2021-07-29,Belgium,Louvain-la-Neuve,Internet software & services,2005,0.319,,6
+MoMo,2.27,2021-12-10,Vietnam,Ho Chi Minh City,Fintech,2013,0.4337,,10
+Ankorstore,2.26,2022-01-10,France,Paris,E-commerce & direct-to-consumer,2019,0.4209,,9
+Zume,2.25,2018-11-01,United States,Mountain View,Consumer & retail,2015,0.4457,,6
+Algolia,2.25,2021-07-28,United States,San Francisco,Internet software & services,2012,0.3343,,28
+Pattern,2.25,2021-10-06,United States,Lehi,Internet software & services,2013,0.277,,5
+NuCom Group,2.2,2018-02-22,Germany,Unterfoehring,Other,2016,,Acquired,1
+MUSINSA,2.2,2019-11-11,South Korea,Seoul,E-commerce & direct-to-consumer,2001,0.2864,,2
+Current,2.2,2021-04-27,United States,New York,Fintech,2015,0.3834,,18
+Bitso,2.2,2021-05-05,Mexico,Mexico City,Fintech,2014,0.3147,,22
+Gympass,2.2,2019-06-12,United States,New York,Internet software & services,2012,0.5292,,10
+Reify Health,2.2,2021-08-10,United States,Boston,Health,2012,0.2576,,8
+Dialpad,2.2,2020-10-06,United States,San Francisco,Internet software & services,2011,0.426,,15
+G7 Networks,2.2,2022-02-15,China,Beijing,"Supply chain, logistics, & delivery",2006,0.71,,17
+BloomReach,2.2,2022-02-23,United States,Mountain View,Artificial intelligence,2009,0.422,,8
+Huaqin Telecom Technology,2.19,2019-10-08,China,Shanghai,Mobile & telecommunications,2005,0.2764,,16
+Accelerant,2.19,2022-01-12,United Kingdom,Colchester,Other,2018,0.19,,5
+Hesai Tech,2.18,2020-08-01,China,Shanghai,Artificial intelligence,2013,0.7173,,20
+YITU Technology,2.17,2018-03-08,China,Shanghai,Artificial intelligence,2012,0.3851,Divestiture,11
+Addepar,2.17,2021-06-15,United States,Mountain View,Fintech,2009,0.5139,,18
+Neo4j,2.15,2021-06-17,United States,San Mateo,Data management & analytics,2007,0.5811,,18
+CloudWalk,2.15,2021-09-08,Brazil,Sao Paulo,Fintech,2013,0.345,,14
+FirstCry,2.1,2020-02-07,India,Pune,E-commerce & direct-to-consumer,2010,0.831,,15
+Eightfold.ai,2.1,2020-10-27,United States,Santa Clara,Internet software & services,2016,0.397,,6
+Webflow,2.1,2021-01-13,United States,San Francisco,Internet software & services,2012,0.2149,,9
+Urban Company,2.1,2021-04-27,India,Gurgaon,E-commerce & direct-to-consumer,2014,0.4412,,17
+ReCharge,2.1,2021-05-06,United States,Los Angeles,Fintech,2017,,,3
+Moveworks,2.1,2021-06-30,United States,Mountain View,Artificial intelligence,2016,0.305,,11
+Medable,2.1,2021-10-26,United States,Palo Alto,Internet software & services,2013,0.5337,,13
+SoundHound,2.1,2018-05-03,United States,Santa Clara,Artificial intelligence,2005,0.2141,,24
+GoCardless,2.1,2022-02-08,United Kingdom,London,Fintech,2011,0.5293,,16
+Trendy Group International,2.0,2012-02-13,Hong Kong,Kowloon,Consumer & retail,1999,0.2,,1
+Avant,2.0,2012-12-17,United States,Chicago,Artificial intelligence,1973,1.73,,14
+Tubatu.com,2.0,2015-03-09,China,Shenzhen,E-commerce & direct-to-consumer,,0.2165,,3
+BlaBlaCar,2.0,2015-09-16,France,Paris,Auto & transportation,2006,0.5643,,13
+HuiMin,2.0,2016-09-05,China,Beijing,E-commerce & direct-to-consumer,2013,0.5196,,13
+Quora,2.0,2017-04-21,United States,Mountain View,Internet software & services,2009,0.286,,10
+Improbable,2.0,2017-05-11,United Kingdom,London,Other,2012,0.6039,,7
+Preferred Networks,2.0,2018-05-17,Japan,Tokyo,Artificial intelligence,2014,0.1522,,11
+Formlabs,2.0,2018-08-01,United States,Somerville,Hardware,2011,0.2612,,24
+4Paradigm,2.0,2018-12-19,China,Beijing,Artificial intelligence,2015,0.93,,39
+Calm,2.0,2019-02-06,United States,San Francisco,Consumer & retail,2012,0.218,,28
+Kaseya,2.0,2019-03-27,United States,Miami,Cybersecurity,2000,0.6176,,3
+Mafengwo,2.0,2019-05-23,China,Beijing,Travel,2010,0.488,,13
+Druva,2.0,2019-06-20,United States,Sunnyvale,Data management & analytics,2007,0.475,,16
+Kujiale,2.0,2019-10-25,China,Hangzhou,Internet software & services,2011,0.312,,15
+AppsFlyer,2.0,2020-01-21,United States,San Francisco,Mobile & telecommunications,2011,0.3031,,8
+Keep,2.0,2020-05-19,China,Beijing,Mobile & telecommunications,2014,0.6145,,11
+Redis Labs,2.0,2020-08-25,United States,Mountain View,Data management & analytics,2011,0.355,,13
+Xingyun Group,2.0,2020-09-24,China,Shenzhen,E-commerce & direct-to-consumer,2015,0.9535,,29
+Unqork,2.0,2020-10-06,United States,New York,Fintech,2017,0.3672,,14
+Virta Health,2.0,2020-12-02,United States,San Francisco,Health,2015,0.3765,,15
+ISN,2.0,2020-12-17,United States,Dallas,"Supply chain, logistics, & delivery",2001,,,1
+Earnix,2.0,2021-02-21,Israel,Giv'atayim,Fintech,2001,0.0985,,6
+Guoquan Shihui,2.0,2021-03-17,China,Shanghai,Consumer & retail,2017,0.4234,,9
+Arrail Dental,1.05,2021-04-13,China,Beijing,Health,1999,0.449,,15
+Clearco,2.0,2021-04-20,Canada,Toronto,Fintech,2015,0.935,,23
+Hive,2.0,2021-04-21,United States,San Francisco,Artificial intelligence,2013,0.085,,5
+KRY,2.0,2021-04-27,Sweden,Stockholm,Health,2014,0.571,,10
+Kajabi,2.0,2021-05-04,United States,Irvine,Internet software & services,2010,0.55,,6
+Ethos,2.7,2021-05-11,United States,San Francisco,Fintech,2019,0.0005,,1
+PayFit,2.1,2022-01-06,United Kingdom,London,Fintech,2016,0.4972,,13
+Beisen,2.0,2021-05-11,China,Beijing,Internet software & services,2002,0.4212,,18
+Pipe,2.0,2021-05-19,United States,Miami,Fintech,2019,0.366,,36
+Iterable,2.0,2021-06-15,United States,San Francisco,Internet software & services,2013,0.3424,,18
+Bunq,2.0,2021-06-18,Netherlands,Amsterdam,Fintech,2013,0.228,,1
+Clip,2.0,2021-06-10,Mexico,Mexico City,Fintech,2012,0.3974,,15
+Loggi,2.0,2019-06-05,Brazil,Sao Paulo,"Supply chain, logistics, & delivery",2013,0.4843,,15
+MURAL,2.0,2021-07-20,United States,San Francisco,Internet software & services,2011,0.1923,,15
+Pagaya,2.0,2020-06-17,Israel,Tel Aviv,Fintech,2015,0.4173,,15
+OCSiAl,2.0,2019-03-04,Luxembourg,Leudelange,Other,2012,0.005,,3
+XtalPi,2.0,2021-08-11,China,Shenzhen,Artificial intelligence,2014,0.7838,,30
+Divvy Homes,2.0,2021-08-13,United States,San Francisco,Fintech,2017,1.127,,16
+Apeel Sciences,2.0,2020-05-26,United States,Goleta,Other,2012,0.64,,25
+Opay,2.0,2021-08-23,Nigeria,Lagos,Fintech,2018,0.57,,13
+Aviatrix,2.0,2021-09-08,United States,Santa Clara,Internet software & services,2014,0.34,,12
+SmartNews,2.0,2019-08-05,Japan,Tokyo,Mobile & telecommunications,2012,0.4096,,20
+Misfits Market,2.0,2021-04-21,United States,Pennsauken,E-commerce & direct-to-consumer,2018,0.5265,,9
+Spring Health,2.0,2021-09-16,United States,New York,Health,2016,0.2962,,25
+Black Sesame Technologies,2.0,2021-09-22,China,Shanghai,Artificial intelligence,2016,0.115,,18
+Advance Intelligence Group,2.0,2021-09-23,Singapore,Artificial intelligence,"Vision Plus Capital, GSR Ventures, ZhenFund",2016,0.536,,13
+Modern Treasury,2.0,2021-10-06,United States,San Francisco,Fintech,2018,0.1331,,5
+Magic Leap,2.0,2014-10-21,United States,Plantation,Hardware,2010,3.484,,26
+Tier,2.0,2021-10-25,Germany,Berlin,Travel,2018,0.6674,,20
+Aiven,2.0,2021-10-18,Finland,Helsinki,Internet software & services,2016,0.2099,,14
+ClickHouse,2.0,2021-10-28,United States,Portola Valley,Data management & analytics,2021,0.3,,11
+Mynt,2.0,2021-10-28,Philippines,Taguig City,Fintech,2015,0.475,,7
+Everlaw,2.0,2021-11-02,United States,Oakland,Internet software & services,2010,0.3146,,7
+Zilch,2.0,2021-11-10,United Kingdom,London,Fintech,2018,0.3392,,6
+VerbIT,2.0,2021-06-08,United States,New York,Artificial intelligence,2016,0.532,,23
+StarkWare,2.0,2021-11-17,Israel,Netanya,Cybersecurity,2018,0.1677,,20
+Netlify,2.0,2021-11-17,United States,San Francisco,Internet software & services,,0.2119,,15
+Deliverr,2.0,2021-11-22,United States,San Francisco,"Supply chain, logistics, & delivery",2017,0.4901,,10
+SWORD Health,2.0,2021-11-22,United States,New York,Health,2015,0.3222,,20
+LTK,2.0,2021-11-22,United States,Dallas,Internet software & services,2011,0.315,,5
+Exotec,2.0,2022-01-17,France,Croix,Hardware,2015,0.4467,,7
+Dremio,2.0,2021-01-06,United States,Santa Clara,Data management & analytics,2015,0.405,,9
+Akulaku,2.0,2022-02-15,Indonesia,Jakarta,E-commerce & direct-to-consumer,2014,0.455,,15
+Cloudinary,2.0,2022-02-15,United States,Santa Clara,Internet software & services,2011,,,2
+Fenbi Education,1.95,2021-02-07,China,Beijing,Edtech,2015,0.39,,8
+Starling Bank,1.95,2021-03-08,United Kingdom,London,Fintech,2014,0.9056,,11
+Rokt,1.95,2021-12-16,United States,New York,Internet software & services,2012,0.4885,,12
+InVision,1.9,2017-11-01,United States,New York,Internet software & services,2011,0.3507,,9
+eDaili,1.9,2019-02-01,China,Shanghai,E-commerce & direct-to-consumer,,0.001,,8
+MX Technologies,1.9,2021-01-13,United States,Lehi,Fintech,2010,0.4541,,31
+Aledade,1.9,2021-01-19,United States,Bethesda,Health,2014,0.2946,,13
+CoinSwitch Kuber,1.9,2021-10-06,India,Bangalore,Fintech,2017,0.3,,7
+ENOVATE,1.85,2019-04-15,China,Shanghai,Auto & transportation,2015,1.333,,1
+CFGI,1.85,2021-09-15,United States,Boston,Fintech,2000,0.0186,,2
+Retool,1.85,2021-12-22,United States,San Francisco,Internet software & services,2000,0.0186,,2
+Automattic,1.8,2013-05-27,United States,San Francisco,Internet software & services,2005,0.8617,,22
+ZocDoc,1.8,2015-08-20,United States,New York,Health,2007,0.383,,15
+Diamond Foundry,1.8,2021-03-29,United States,San Francisco,Other,2012,0.3,,16
+FullStory,1.8,2021-08-04,United States,Atlanta,Internet software & services,2014,0.1702,,9
+Lightricks,1.8,2019-07-31,Israel,Jerusalem,Artificial intelligence,2013,0.335,,16
+Opentrons,1.8,2021-09-23,United States,New York,Hardware,2016,0.2508,,8
+AIWAYS,1.78,2018-04-16,China,Shanghai,Auto & transportation,2017,0.3309,,10
+Trulioo,1.75,2021-06-07,Canada,Vancouver,Cybersecurity,2011,0.4697,,12
+Spinny,1.75,2021-11-24,India,Gurugram,E-commerce & direct-to-consumer,2015,0.5159,,20
+Orca Security,1.8,2021-03-23,United States,Portland,Cybersecurity,2019,0.632,,15
+Apus Group,1.73,2015-01-16,China,Beijing,Mobile & telecommunications,2014,0.1163,,6
+Harry's,1.7,2018-02-16,United States,New York,Consumer & retail,2013,0.6591,Reverse,25
+PAX,1.7,2018-10-22,United States,San Francisco,Consumer & retail,2007,0.5449,,10
+Harness,1.7,2021-01-14,United States,San Francisco,Artificial intelligence,,,,2
+DispatchHealth,1.7,2021-03-03,United States,Denver,Health,2013,0.407,,9
+Unite Us,1.7,2021-03-17,United States,New York,Health,2014,0.1953,,15
+CircleCI,1.7,2021-05-11,United States,San Francisco,Internet software & services,2011,0.3125,,26
+Wave,1.7,2021-09-07,Senegal,Dakar,Fintech,,0.0005,,2
+Vestiaire Collective,1.7,2021-03-01,France,Paris,E-commerce & direct-to-consumer,2009,0.6645,,17
+Dragos,1.7,2021-10-28,United States,Hanover,Cybersecurity,2016,0.3642,,13
+Reltio,1.7,2021-11-04,United States,Redwood City,Data management & analytics,2011,0.2405,,9
+H2O.ai,1.7,2021-11-07,United States,Mountain View,Artificial intelligence,2011,0.2461,,21
+ZenBusiness,1.7,2021-11-09,United States,Austin,Fintech,2015,0.2757,,19
+Carsome,1.7,2021-07-12,Malaysia,Selangor,E-commerce & direct-to-consumer,2015,0.5974,,24
+Productboard,1.7,2022-02-02,United States,San Francisco,Internet software & services,2014,0.2613,,13
+Spotter,1.7,2022-02-16,United States,Los Angeles,Fintech,2019,0.2207,,6
+Alan,1.68,2021-04-19,France,Paris,Fintech,2016,0.3632,,13
+wefox,1.65,2019-03-05,Germany,Berlin,Fintech,2014,0.9243,Divestiture,36
+Hibob,1.65,2021-10-12,Israel,Tel Aviv,Internet software & services,2015,0.265,,15
+Trader Interactive,1.63,2021-05-12,United States,Norfolk,Other,2015,0.265,,15
+Jusfoun Big Data,1.62,2018-07-09,China,Beijing,Data management & analytics,2010,0.1371,,27
+Transcarent,1.62,2022-01-11,United States,San Francisco,Health,2020,0.298,,15
+DealShare,1.7,2022-01-27,India,Bengaluru,E-commerce & direct-to-consumer,2018,0.3915,,19
+Zhubajie,1.61,2015-06-16,China,Chongqing,Internet software & services,,0.4296,,3
+solarisBank,1.65,2021-07-13,Germany,Berlin,Fintech,2016,0.4025,,20
+Infinidat,1.6,2015-04-29,United States,Waltham,Hardware,2011,0.325,,6
+Afiniti,1.6,2017-04-14,Bermuda,Hamilton,Artificial intelligence,2006,0.3272,,10
+Cao Cao Mobility,1.6,2018-01-17,China,Hangzhou,Auto & transportation,2015,0.9689,,5
+Verkada,1.6,2020-01-29,United States,San Mateo,Cybersecurity,2016,0.1396,,7
+Clari,2.6,2021-03-03,United States,Sunnyvale,Internet software & services,2012,0.496,,15
+Tonal,1.6,2021-03-31,United States,San Francisco,E-commerce & direct-to-consumer,2015,0.4314,,27
+Clio,1.6,2021-04-27,Canada,Burnaby,Internet software & services,2008,0.4158,,10
+SafetyCulture,1.6,2021-05-03,Australia,Sydney,Internet software & services,2004,0.2228,,12
+Extend,1.6,2021-05-18,United States,San Francisco,Fintech,2004,0.2228,,12
+Cognite,1.5,2021-05-19,Norway,Lysaker,Data management & analytics,2016,0.3468,,5
+ASAPP,1.6,2021-05-19,United States,New York,Artificial intelligence,2014,0.3126,,13
+SmartHR,1.6,2021-06-08,Japan,Tokyo,Fintech,2013,0.2223,,20
+Mercury,1.6,2021-07-03,United States,San Francisco,Fintech,2019,0.1509,,39
+HomeLight,1.6,2021-09-02,United States,San Francisco,Fintech,2012,0.5396,,19
+Truepill,1.6,2021-10-27,United States,Hayward,Health,2016,0.2561,,12
+ezCater,1.6,2019-04-02,United States,Boston,"Supply chain, logistics, & delivery",2007,0.4202,,21
+Wayflyer,1.6,2022-02-01,Ireland,Dublin,Fintech,2019,0.3362,,11
+Promasidor Holdings,1.59,2016-11-08,South Africa,Bryanston,Consumer & retail,1979,0.556,,2
+Baiwang,1.55,2019-03-25,China,Beijing,Fintech,2015,0.2243,,8
+Iluvatar CoreX,1.55,2021-03-01,China,Shanghai,Hardware,2015,0.1855,,8
+Wenheyou,1.55,2021-04-17,China,Hunan,Other,2013,0.0924,,7
+Loom,1.53,2021-05-20,United States,San Francisco,Internet software & services,2016,0.1985,,15
+Ximalaya FM,1.52,2017-09-22,China,Shanghai,Mobile & telecommunications,2012,0.0706,,11
+Carzone,1.52,2019-03-01,China,Jiangsu,E-commerce & direct-to-consumer,,0.9465,,13
+Mu Sigma,1.5,2013-02-07,United States,Northbrook,Data management & analytics,2004,0.208,,8
+TuJia,1.5,2015-06-17,China,Beijing,Travel,2011,0.7637,Acquired,13
+Mofang Living,1.5,2016-04-13,China,Shanghai,E-commerce & direct-to-consumer,2009,0.71,,4
+Gett,1.5,2016-05-24,United Kingdom,London,Auto & transportation,2010,1.057,,11
+DT Dream,1.5,2017-06-08,China,Hangzhou,Data management & analytics,2015,0.2604,,5
+Changingedu,1.5,2017-10-30,China,Shanghai,Edtech,,0.188,,6
+XiaoZhu,1.5,2017-11-01,China,Beijing,Travel,2012,0.5,,12
+JOLLY Information Technology,1.5,2018-05-29,China,Hangzhou,E-commerce & direct-to-consumer,2008,0.1001,,10
+Yijiupi,1.5,2018-09-20,China,Beijing,Consumer & retail,2014,0.5473,,13
+Cambridge Mobile Telematics,1.5,2018-12-19,United States,Cambridge,Mobile & telecommunications,2010,0.5025,,1
+Collective Health,1.5,2019-06-17,United States,San Francisco,Fintech,2013,0.714,,27
+Strava,1.5,2020-11-16,United States,San Francisco,Internet software & services,2009,0.1798,,7
+Zenoti,1.5,2020-12-15,United States,Bellevue,Internet software & services,2010,0.3417,,9
+K Health,1.5,2021-01-19,United States,New York,Health,2016,0.278,,19
+Uplight,1.5,2021-03-03,United States,Boulder,Other,,0.278,,19
+ID.me,1.5,2021-03-19,United States,McLean,Cybersecurity,2010,0.2731,,31
+Snapdocs,1.5,2021-05-25,United States,San Francisco,Fintech,2012,0.25,,13
+Chipper Cash,2.0,2021-06-01,United States,San Francisco,Fintech,2017,0.3026,,15
+Ledger,1.5,2021-06-10,France,Paris,Hardware,2014,0.4664,,46
+Next Silicon,1.5,2021-06-14,Israel,Tel Aviv,Hardware,2018,0.2266,,9
+YunQuNa,1.5,2021-06-29,China,Shanghai,"Supply chain, logistics, & delivery",2015,0.3424,,10
+Impact,1.5,2021-07-13,United States,Santa Barbara,Internet software & services,2008,0.2742,,6
+SmartRecruiters,1.5,2021-07-20,United States,San Francisco,Internet software & services,2010,0.2146,,7
+NotCo,1.5,2021-07-26,Chile,Santiago,Artificial Intelligence,2015,0.3958,,18
+Culture Amp,1.5,2021-07-29,Australia,Richmond,Internet software & services,2011,0.2583,,12
+TaxBit,1.5,2021-08-04,United States,Draper,Fintech,2018,0.2357,,21
+Pacaso,1.5,2021-03-24,United States,Cincinnati,Fintech,2020,1.467,,16
+1047 Games,1.5,2021-09-14,United States,Zephyr Cove,Internet software & services,2017,0.1265,,10
+Matillion,1.5,2021-09-15,United Kingdom,Altrincham,Data management & analytics,2011,0.3103,,8
+Persona,1.5,2021-09-15,United States,San Francisco,Cybersecurity,2018,0.2175,,6
+Whatnot,1.5,2021-09-16,United States,Marina del Rey,E-commerce & direct-to-consumer,2019,0.2242,,22
+Ascend Money,1.5,2021-09-27,Thailand,Bangkok,Fintech,2013,0.15,,3
+Andela,1.5,2021-09-29,United States,New York,Internet software & services,2014,0.3746,,29
+Built,1.5,2021-09-30,United States,Nashville,Internet software & services,2015,0.2681,,22
+candy.com,1.5,2021-10-21,United States,New York,Fintech,2021,0.1,,9
+Devo,1.5,2021-10-26,United States,Cambridge,Data management & analytics,2011,0.381,,10
+CoinList,1.5,2021-10-15,United States,San Francisco,Fintech,2017,0.1692,,21
+Lusha,1.5,2021-11-10,United States,New York,Internet software & services,2016,0.245,,2
+CureFit,1.5,2021-11-10,India,Bengaluru,Health,2016,0.6794,,42
+Solugen,1.5,2021-09-10,United States,Houston,Other,2016,0.4431,,20
+Olist,1.5,2021-12-15,Brazil,Curitiba,E-commerce & direct-to-consumer,2015,0.3187,,13
+Paradox,1.5,2021-12-27,United States,Scottsdale,Internet software & services,2016,0.2535,,14
+Airbyte,1.5,2021-12-17,United States,San Francisco,Internet software & services,2020,0.1813,,14
+StoreDot,1.5,2022-01-04,Israel,Herzliya,Other,2012,0.206,,14
+Il Makiage,1.5,2022-01-10,United States,New York,E-commerce & direct-to-consumer,2018,0.029,,5
+Spendesk,1.5,2022-01-18,France,Paris,Fintech,2015,0.3003,,14
+Veriff,1.5,2022-01-26,Estonia,Tallinn,Artificial intelligence,2015,0.1923,,15
+Athelas,1.5,2022-01-31,United States,Mountain View,Health,2016,0.1361,,11
+ElasticRun,1.5,2022-02-07,India,Pune,"Supply chain, logistics, & delivery",2016,0.4321,,9
+Veho,1.5,2021-12-21,United States,Boulder,"Supply chain, logistics, & delivery",2016,0.2993,,12
+Temporal,1.5,2022-02-16,United States,Bellevue,Internet software & services,2019,0.1217,,5
+Fabric,1.5,2022-02-24,United States,Bellevue,E-commerce & direct-to-consumer,2017,0.2926,,11
+Yipin Shengxian,1.49,2019-03-11,China,Hefei,E-commerce & direct-to-consumer,2017,0.6585,,4
+Bordrin Motors,1.48,2019-06-03,China,Shanghai,Auto & transportation,2016,0.361,,7
+Coocaa,1.45,2018-03-16,China,Shenzhen,Hardware,2006,0.2266,,4
+Juma Peisong,1.45,2018-11-26,China,Chengdu,"Supply chain, logistics, & delivery",2011,0.2814,,7
+Ouyeel,1.45,2019-06-27,China,Shanghai,Internet software & services,2015,0.4337,,18
+Gymshark,1.45,2020-08-14,United Kingdom,Solihull,E-commerce & direct-to-consumer,2012,0.3,,1
+Zeta,1.45,2021-05-24,United States,San Francisco,Fintech,2015,0.303,,5
+M1 Finance,1.45,2021-07-14,United States,Chicago,Fintech,2015,0.3282,,7
+Aleo,1.45,2022-02-07,United States,San Francisco,Cybersecurity,2019,0.228,,18
+Einride,1.44,2021-12-31,Sweden,Stockholm,Auto & transportation,2016,0.1508,,20
+Justworks,1.43,2020-01-28,United States,New York,Internet software & services,2012,0.143,,9
+SonderMind,1.42,2021-07-28,United States,Denver,Health,2014,0.2761,,18
+Papa,1.4,2021-11-04,United States,Miami,Health,2016,0.2421,,14
+Figment,1.4,2021-12-20,Canada,Toronto,Internet software & services,2018,0.1638,,24
+Envoy,1.4,2022-01-11,United States,San Francisco,Internet software & services,2013,0.2035,,15
+Deliverect,1.4,2022-01-24,Belgium,Ghent,Fintech,2018,0.2359,,8
+SparkCognition,1.4,2022-01-25,United States,Austin,Artificial intelligence,2013,0.2909,,34
+Firebolt,1.4,2022-01-26,Israel,Tel Aviv,Data management & analytics,2019,0.264,,9
+Koudai,1.4,2014-10-23,China,Beijing,E-commerce & direct-to-consumer,2010,0.362,,11
+Symphony,1.4,2017-05-16,United States,New York,Fintech,2014,0.461,,26
+Yidian Zixun,1.4,2017-10-17,China,Beijing,Mobile & telecommunications,2021,0.015,,2
+Cabify,1.4,2018-01-22,Spain,Madrid,Auto & transportation,2011,0.4815,,22
+Hive Box,1.4,2018-01-23,China,Shenzhen,"Supply chain, logistics, & delivery",2015,1.24,,16
+Deezer,1.4,2018-08-02,France,Paris,Internet software & services,2007,0.4818,Acquired,11
+Away,1.4,2019-05-15,United States,New York,E-commerce & direct-to-consumer,2015,0.1811,,11
+Kong,1.4,2020-12-31,United States,San Francisco,Internet software & services,2007,0.1705,,17
+Epidemic Sound,1.4,2021-03-11,Sweden,Stockholm,Internet software & services,2009,0.4761,,9
+Yotpo,1.4,2021-03-18,United States,New York,Internet software & services,2011,0.436,,20
+Rebel Foods,1.4,2021-10-07,India,Pune,E-commerce & direct-to-consumer,2011,0.4952,,18
+Coda,1.4,2021-07-08,United States,Mountain View,Internet software & services,,0.4952,,18
+Five Star Business Finance,1.4,2021-03-26,India,Chennai,Other,1984,0.4598,,7
+Stash,1.4,2021-02-03,United States,New York,Fintech,2015,0.4392,,13
+Phenom People,1.4,2021-04-07,United States,Ambler,Internet software & services,2011,0.163,,13
+GupShup,1.4,2021-04-08,United States,San Francisco,Internet software & services,2011,0.163,,13
+Degreed,1.4,2021-04-13,United States,Pleasanton,Edtech,2012,0.3859,,14
+Astranis Space Technologies,1.4,2021-04-14,United States,San Francisco,Mobile & telecommunications,2015,0.3581,,26
+Scalable Capital,1.4,2021-06-08,Germany,Munich,Fintech,2014,0.3143,,10
+VideoAmp,1.4,2021-10-21,United States,Los Angeles,Internet software & services,2014,0.4371,,18
+Panther Labs,1.4,2021-12-02,United States,San Francisco,Cybersecurity,2018,0.1404,,8
+Salt Security,1.4,2022-02-10,United States,Palo Alto,Cybersecurity,2016,0.2707,,14
+Tripledot Studios,1.4,2022-02-14,United Kingdom,London,Mobile & telecommunications,2017,0.202,,5
+Veepee,1.38,2007-07-20,France,La Plaine Saint-Denis,E-commerce & direct-to-consumer,,0.202,,5
+Neon,1.38,2022-02-14,Brazil,Sao Paulo,Fintech,2016,0.7204,,16
+DeepBlue Technology,1.35,2018-04-16,China,Shanghai,Artificial intelligence,2014,0.0793,,10
+Klook,1.35,2018-08-07,Hong Kong,Central,Travel,2014,0.7212,,14
+Yaoshibang,1.35,2021-06-15,China,Guangzhou,Health,2015,0.4972,,15
+At-Bay,1.35,2021-07-27,United States,Mountain View,Fintech,2016,0.292,,11
+Alloy,1.35,2021-09-30,United States,New York,Fintech,2015,0.1559,,12
+Epirus,1.35,2022-02-14,United States,Hawthorne,Other,2018,0.2874,,18
+Signifyd,1.34,2021-04-15,United States,San Jose,Fintech,2011,0.4112,,19
+Motorway,1.33,2021-11-29,United Kingdom,London,E-commerce & direct-to-consumer,2017,0.2746,,10
+RIDI,1.33,2022-02-28,South Korea,Seoul,E-commerce & direct-to-consumer,2008,0.3312,,14
+Flipboard,1.32,2015-07-22,United States,Palo Alto,Internet software & services,2010,0.2105,,19
+Grove Collaborative,1.32,2019-09-06,United States,San Francisco,E-commerce & direct-to-consumer,2016,0.453,,21
+GPclub,1.32,2018-10-22,South Korea,Seoul,Other,2003,0.0662,,1
+Tongdun Technology,1.32,2019-04-25,China,Hangzhou,Cybersecurity,2013,0.3614,,17
+Athletic Greens,1.32,2022-01-25,United States,New York,Health,2010,0.115,,33
+Unisound,1.31,2018-07-19,China,Beijing,Artificial intelligence,2012,0.3391,,15
+Alzheon,1.31,2020-09-30,United States,Framingham,Health,2013,0.0944,,4
+HeartFlow,1.3,2017-12-04,United States,Redwood City,Health,2007,0.5424,,12
+Trax,1.3,2019-07-22,Singapore,Artificial intelligence,"Hopu Investment Management, Boyu Capital, DC Thomson Ventures",2010,1.013,,10
+You & Mr Jones,1.3,2019-11-19,United States,New York,Other,,1.013,,10
+InSightec,1.3,2020-03-06,Israel,Tirat Carmel,Health,1999,0.559,,11
+Everly Health,1.3,2020-12-03,United States,Austin,E-commerce & direct-to-consumer,2015,0.2306,,18
+Manner,1.3,2020-12-24,China,Shanghai,Other,2015,0.0115,,6
+TalkingData,1.3,2021-01-06,China,Beijing,Mobile & telecommunications,2013,0.31,,7
+DistroKid,1.3,2021-08-16,United States,New York,Internet software & services,2013,,,3
+Konfio,1.3,2021-09-29,Mexico,Mexico City,Fintech,2013,0.8246,,16
+Betterment,1.3,2021-09-29,United States,New York,Fintech,2010,0.435,,20
+Flock Freight,1.3,2021-10-20,United States,Encinitas,"Supply chain, logistics, & delivery",2015,0.3997,,9
+YugaByte,1.3,2021-10-28,United States,Sunnyvale,Data management & analytics,2016,0.29,,10
+Lukka,1.3,2022-01-14,United States,New York,Fintech,2014,0.2073,,13
+TravelPerk,1.3,2022-01-12,Spain,Barcelona,Travel,2015,0.4086,,15
+iTrustCapital,1.3,2022-01-11,United States,Long Beach,Fintech,2018,0.125,,2
+Domestika,1.3,2022-01-27,United States,Berkeley,Internet software & services,2012,0.2,,2
+CoinTracker,1.3,2022-01-27,United States,San Francisco,Fintech,2017,0.1016,,17
+Loadsmart,1.3,2022-02-01,United States,New York,"Supply chain, logistics, & delivery",2014,0.3452,,10
+TUNGEE,1.3,2021-12-15,China,Guangzhou,Artificial Intelligence,2016,0.1711,,9
+Starry,1.29,2018-07-03,United States,Boston,Mobile & telecommunications,2014,0.163,,7
+Intercom,1.28,2018-03-27,United States,San Francisco,Internet software & services,2011,0.2402,,20
+OVO Energy,1.28,2019-02-14,United Kingdom,Bristol,Other,2009,0.256,,2
+Huisuanzhang,1.28,2021-05-24,China,Beijing,Fintech,2015,0.2273,,15
+WTOIP,1.27,2018-04-08,China,Guangzhou,Internet software & services,,0.307,,11
+BigID,1.25,2020-12-16,United States,New York,Cybersecurity,2015,0.2461,,19
+Kuaikan Manhua,1.25,2017-12-01,China,Beijing,Internet software & services,2014,0.595,,14
+Marshmallow,1.25,2021-09-08,United Kingdom,London,Fintech,2017,0.1162,,6
+Honor Technology,1.25,2021-10-05,United States,San Francisco,Internet software & services,2014,0.6221,,53
+Mythical Games,1.25,2021-11-04,United States,Sherman Oaks,Internet software & services,2018,0.26,,31
+Incode Technologies,1.25,2021-12-07,United States,San Francisco,Cybersecurity,2015,0.255,,12
+Tackle.io,1.25,2021-12-21,United States,Boise,Internet software & services,2016,0.1559,,4
+Flipdish,1.25,2022-01-13,Ireland,Dublin,Internet software & services,2015,0.1563,,6
+Route,1.25,2022-01-21,United States,Lehi,"Supply chain, logistics, & delivery",2018,0.247,,11
+CaptivateIQ,1.25,2022-01-26,United States,San Francisco,Fintech,2014,0.1591,,8
+BrewDog,1.24,2017-04-10,United Kingdom,Aberdeen,Consumer & retail,2007,0.2968,,4
+Enflame,1.24,2021-01-05,China,Shanghai,Hardware,2018,0.4705,,18
+EQRx,1.23,2021-01-11,United States,Cambridge,Health,2020,0.7,,8
+Nexii,1.23,2021-09-08,Canada,Vancouver,Other,2020,0.102,,4
+GalaxySpace,1.22,2020-11-17,China,Beijing,Mobile & telecommunications,2016,,,12
+Spiber,1.22,2021-09-08,Japan,Tsuruoka,Other,2007,0.9116,,22
+Insider,1.22,2022-02-28,Turkey,Istanbul,Internet software & services,2012,0.1662,,9
+Yiguo,1.2,2016-11-09,China,Shanghai,"Supply chain, logistics, & delivery",2005,0.8,,12
+Fair,1.2,2018-12-20,United States,Santa Monica,Auto & transportation,,0.02,,
+Glossier,1.2,2019-03-19,United States,New York,Consumer & retail,2014,0.2674,,16
+Workhuman,1.2,2020-06-23,Ireland,Dublin,Internet software & services,1999,0.0113,,3
+Qumulo,1.2,2020-07-16,United States,Seattle,Data management & analytics,2012,0.3455,,12
+Tealium,1.2,2021-02-03,United States,San Diego,Internet software & services,2008,0.2639,,15
+Public,1.2,2021-02-17,United States,New York,Fintech,2008,0.2639,,15
+Axonius,1.2,2021-03-01,United States,New York,Cybersecurity,2017,0.195,,14
+Savage X Fenty,1.2,2021-03-16,United States,El Segundo,E-commerce & direct-to-consumer,2018,0.31,,9
+Pipa Coding,1.2,2021-03-25,China,Beijing,Edtech,2017,0.2677,,11
+Pilot.com,1.2,2021-03-26,United States,San Francisco,Fintech,,,,1
+Aibee,1.2,2021-04-13,China,Beijing,Artificial intelligence,2017,0.1753,,22
+Cava Group,1.3,2021-04-27,United States,Washington,Other,2010,0.6784,,8
+Vectra Networks,1.2,2021-04-29,United States,San Jose,Artificial intelligence,2011,0.3525,,15
+Ada Support,1.2,2021-05-07,Canada,Toronto,Artificial intelligence,2016,0.1907,,11
+Inari,1.2,2021-05-12,United States,Cambridge,Other,2016,0.397,,10
+Alation,1.2,2021-06-03,United States,Redwood City,Internet software & services,2012,0.192,,16
+Forto,1.2,2021-06-21,Germany,Berlin,"Supply chain, logistics, & delivery",2016,0.6158,,20
+SmartMore,1.2,2021-06-24,China,Shenzhen,Artificial Intelligence,2019,0.3,,10
+Rohlik,1.2,2021-07-01,Czech Republic,Prague,"Supply chain, logistics, & delivery",2019,0.3,,10
+Prime Medicine,1.2,2021-07-13,United States,Cambridge,Health,2019,0.315,,11
+FloQast,1.2,2021-07-21,United States,Los Angeles,Fintech,2013,0.1815,,11
+MindTickle,1.2,2021-08-03,United States,San Francisco,Internet software & services,2012,0.2813,,9
+UpGrad,1.2,2021-08-09,India,Mumbai,Edtech,2015,0.3612,,5
+DailyPay,1.2,2021-05-18,United States,New York,Fintech,2016,0.5175,,8
+Oda,1.2,2021-06-02,Norway,Oslo,E-commerce & direct-to-consumer,2013,0.202,,10
+Offchain Labs,1.2,2021-08-31,United States,Princeton,Internet software & services,2018,0.1237,,12
+Copado,1.2,2021-09-13,United States,Chicago,Data management & analytics,2013,0.2761,,10
+Gem,1.2,2021-09-28,United States,San Francisco,Internet software & services,2017,0.146,,5
+CarDekho,1.2,2021-10-13,India,Jaipur,E-commerce & direct-to-consumer,2008,0.5361,,22
+MyGlamm,1.2,2021-11-10,India,Mumbai,E-commerce & direct-to-consumer,2015,0.2839,,18
+AgentSync,1.2,2021-12-07,United States,Denver,Fintech,2018,0.1111,,12
+Pristyn Care,1.4,2021-12-07,India,Gurugram,Health,2018,0.1767,,16
+Jokr,1.2,2021-12-02,United States,New York,E-commerce & direct-to-consumer,2021,0.43,,15
+Merama,1.2,2021-12-09,Mexico,Mexico City,E-commerce & direct-to-consumer,2020,0.445,,12
+SeekOut,1.2,2022-01-12,United States,Bellevue,Internet software & services,2017,0.1882,,4
+BigPanda,1.2,2022-01-12,United States,Mountain View,Artificial intelligence,2012,0.2925,,11
+Phantom,1.2,2022-01-31,United States,San Francisco,Fintech,2021,0.1185,,9
+LivSpace,1.2,2022-02-08,India,Bengaluru,E-commerce & direct-to-consumer,2015,0.3717,,21
+Xpressbees,1.2,2022-02-09,India,Pune,"Supply chain, logistics, & delivery",2012,0.4729,,13
+Helium Systems,1.2,2022-02-22,United States,San Francisco,Internet software & services,2013,0.251,,16
+CloudBees,1.15,2021-12-09,United States,San Jose,Data management & analytics,2010,0.3683,,11
+L&P Cosmetic,1.19,2016-01-01,South Korea,Seoul,Consumer & retail,2009,0.1186,,4
+Mininglamp Technology,1.19,2019-03-27,China,Beijing,Artificial intelligence,2014,1.003,,19
+Luoji Siwei,1.18,2017-07-20,China,Beijing,Edtech,2012,0.1882,,8
+Yimidida,1.17,2019-01-14,China,Shanghai,"Supply chain, logistics, & delivery",2015,0.5536,,14
+Modern Health,1.17,2021-02-11,United States,San Francisco,Health,2017,0.1681,,16
+IRL,1.17,2021-06-15,United States,San Francisco,Internet software & services,2017,0.197,,12
+Tuhu,1.16,2018-09-15,China,Shanghai,Auto & transportation,2011,0.5805,,19
+SVOLT,1.16,2020-06-08,China,Changzhou,Auto & transportation,2018,3.207,,30
+LifeMiles,1.15,2015-07-13,Colombia,Bogota,Other,2011,0.3437,,1
+Venafi,1.15,2020-12-10,United States,Salt Lake City,Cybersecurity,2000,0.174,,13
+Guideline,1.15,2021-06-16,United States,San Mateo,Fintech,2015,0.339,,14
+Rebellion Defense,1.15,2021-09-16,United States,Washington DC,Artificial intelligence,2019,0.15,,8
+Elemy,1.15,2021-10-06,United States,San Francisco,Health,,0.0,,1
+Happy Money,1.15,2022-02-08,United States,Tustin,Fintech,2009,0.4446,,13
+Doctolib,1.14,2019-03-19,France,Paris,Health,2013,0.267,,12
+STORD,1.13,2021-09-13,United States,Atlanta,"Supply chain, logistics, & delivery",2015,0.201,,20
+TELD,1.12,2019-12-16,China,Qingdao,Fintech,2014,0.1932,,9
+TangoMe,1.1,2014-03-20,United States,Mountain View,Mobile & telecommunications,2009,0.3734,,15
+AppDirect,1.1,2015-10-07,United States,San Francisco,E-commerce & direct-to-consumer,2009,0.5584,Acquired,10
+Juanpi,1.1,2016-04-14,China,Wuhan,E-commerce & direct-to-consumer,2012,0.1361,,7
+OVH,1.1,2016-08-15,France,Roubaix,Other,1999,1.243,,10
+Eat Just,1.1,2017-11-30,United States,San Francisco,Consumer & retail,2011,0.7066,,34
+GetYourGuide,1.1,2019-05-16,Germany,Berlin,Travel,2009,0.8848,,22
+Ivalua,1.1,2019-05-21,United States,Redwood City,Fintech,2000,0.133,,4
+Sisense,1.1,2020-01-09,United States,New York,Data management & analytics,2004,0.278,,10
+Pharmapacks,1.1,2020-11-12,United States,Islandia,E-commerce & direct-to-consumer,2010,0.476,,10
+Sennder,1.1,2021-01-14,Germany,Berlin,"Supply chain, logistics, & delivery",2015,0.31,,14
+Nexthink,1.1,2021-02-08,Switzerland,Prilly,Data management & analytics,2004,0.3299,,13
+Zego,1.1,2021-03-09,United Kingdom,London,Fintech,2016,0.2555,,9
+Rightway,1.1,2021-03-30,United States,New York,Health,2017,0.13,,4
+Sunbit,1.1,2021-05-20,United States,Los Angeles,Fintech,2016,0.1977,,8
+Qingting FM,1.1,2021-06-02,China,Shanghai,Internet software & services,,0.1637,,16
+G2,1.1,2021-06-22,United States,Chicago,Internet software & services,2012,0.2651,,20
+Hailo,1.0,2021-06-23,Israel,Tel Aviv,Artificial intelligence,2017,0.217,,18
+People.ai,1.1,2021-08-11,United States,San Francisco,Internet software & services,2017,0.217,,18
+CoinDCX,1.1,2021-08-10,India,Maharashtra,Fintech,2017,0.1094,,17
+Carousell,1.1,2021-09-15,Singapore,E-commerce & direct-to-consumer,"500 Global, Rakuten Ventures, Golden Gate Ventures",2012,0.443,,16
+apna,1.1,2021-09-15,India,Bengaluru,Internet software & services,2019,0.1925,,9
+Karat,1.1,2021-10-13,United States,Seattle,Internet software & services,2014,0.1516,,8
+Enpal,1.1,2021-10-18,Germany,Berlin,Internet software & services,2017,0.7504,,19
+Acko General Insurance,1.1,2021-10-18,India,Bengaluru,Fintech,2016,0.428,,22
+Daily Harvest,1.1,2021-11-16,United States,New York,E-commerce & direct-to-consumer,2014,0.121,,15
+The Bank of London,1.1,2021-11-30,United Kingdom,London,Fintech,2018,0.09,,3
+Fundbox,1.1,2021-11-30,United States,San Francisco,Fintech,2013,0.5535,Acq,34
+Turing,1.1,2021-12-20,United States,Palo Alto,Internet software & services,2018,0.1361,,91
+GlobalBees,1.1,2021-12-28,India,New Delhi,E-commerce & direct-to-consumer,2021,0.2915,,8
+LEAD School,1.1,2022-01-13,India,Andheri,Edtech,2012,0.166,,6
+eSentire,1.1,2022-02-22,Canada,Waterloo,Cybersecurity,2001,0.2879,,12
+Beyond Identity,1.1,2022-02-22,United States,New York,Cybersecurity,2019,0.205,,7
+Nxin,1.08,2018-09-18,China,Beijing,Internet software & services,2015,0.053,,5
+UISEE Technology,1.08,2021-01-25,China,Beijing,"Supply chain, logistics, & delivery",2016,0.1543,,15
+56PINGTAI,1.08,2021-01-25,China,Shanghai,"Supply chain, logistics, & delivery",,0.1878,,11
+Rubicon,1.07,2017-08-25,United States,Atlanta,Other,2008,0.2857,,17
+Radius Payment Solutions,1.07,2017-11-27,United Kingdom,Crewe,Fintech,1990,0.2001,,1
+Rivigo,1.07,2019-07-11,India,Gurgaon,"Supply chain, logistics, & delivery",2014,0.3199,,7
+Mamaearth,1.07,2021-12-28,India,Gurgaon,E-commerce & direct-to-consumer,2016,0.1533,,11
+Jiuxian,1.05,2015-07-30,China,Beijing,E-commerce & direct-to-consumer,2009,0.2492,,8
+Instabase,1.05,2019-10-21,United States,San Francisco,Data management & analytics,2015,0.1319,,9
+Sendbird,1.05,2021-04-06,United States,San Mateo,Mobile & telecommunications,2013,0.2196,,16
+Density,1.05,2021-11-10,United States,San Francisco,Hardware,2014,0.2172,,22
+Mixpanel,1.05,2021-11-15,United States,San Francisco,Internet software & services,2009,0.2845,,10
+Aprogen,1.04,2019-05-31,South Korea,Seongnam-Si,Health,2000,0.0621,,2
+OrCam Technologies,1.03,2018-02-20,Israel,Jerusalem,Artificial intelligence,2010,0.0774,,5
+Leap Motor,1.01,2018-11-20,China,Hangzhou,Auto & transportation,2015,1.761,,20
+Lookout,1.0,2013-10-10,United States,San Francisco,Cybersecurity,2007,0.281,,26
+Snapdeal,1.0,2014-05-21,India,New Delhi,E-commerce & direct-to-consumer,2008,1.776,Divestiture,25
+TechStyle Fashion Group,1.0,2014-08-29,United States,El Segundo,E-commerce & direct-to-consumer,2010,0.3,,11
+InMobi,1.0,2014-12-02,India,Bengaluru,Mobile & telecommunications,2007,0.5106,,8
+LinkSure Network,1.0,2015-01-01,China,Shanghai,Mobile & telecommunications,2013,0.052,,2
+Red Ventures,1.0,2015-01-07,United States,Fort Mill,Other,2000,1.05,,2
+BeiBei,1.0,2015-01-22,China,Hangzhou,E-commerce & direct-to-consumer,2011,0.2244,,6
+Lamabang,1.0,2015-03-06,China,Shenzhen,E-commerce & direct-to-consumer,2011,0.12,,6
+JimuBox,1.0,2015-04-21,China,Beijing,Fintech,,0.131,,10
+BenevolentAI,1.0,2015-06-02,United Kingdom,London,Artificial intelligence,2013,0.3456,,7
+FXiaoKe,1.0,2015-07-02,China,Beijing,Mobile & telecommunications,2011,0.293,,14
+Vox Media,1.0,2015-08-12,United States,Washington,Internet software & services,2011,0.3246,,9
+Mia.com,1.0,2015-09-08,China,Beijing,E-commerce & direct-to-consumer,2011,0.2316,,6
+58 Daojia,1.0,2015-10-12,China,Beijing,Internet software & services,2014,0.3,,3
+Womai,1.0,2015-10-12,China,Beijing,E-commerce & direct-to-consumer,2009,0.32,,5
+HuJiang,1.0,2015-10-29,China,Shanghai,Edtech,2001,0.2233,,3
+iTutorGroup,1.0,2015-11-18,China,Shanghai,Edtech,1998,0.315,,10
+MindMaze,1.0,2016-01-28,Switzerland,Lausanne,Health,2012,0.3485,,5
+iCarbonX,1.0,2016-04-12,China,Shenzhen,Artificial intelligence,2015,0.199,Acq,3
+SMS Assist,1.0,2016-06-07,United States,Chicago,Internet software & services,2003,0.255,,3
+Kendra Scott,1.0,2016-12-21,United States,Austin,Consumer & retail,2002,,,2
+Mobvoi,1.0,2017-04-06,China,Beijing,Consumer & retail,2012,0.2596,,7
+Zhuan Zhuan,1.0,2017-04-18,China,Beijing,E-commerce & direct-to-consumer,2015,0.99,,7
+Modernizing Medicine,1.0,2017-05-10,United States,Boca Raton,Health,2010,0.3938,,6
+Zhaogang,1.0,2017-06-29,China,Shanghai,E-commerce & direct-to-consumer,2012,0.3613,,9
+DianRong,1.0,2017-08-02,China,Shanghai,E-commerce & direct-to-consumer,2012,0.649,,16
+Cell C,1.0,2017-08-07,South Africa,Midrand,Mobile & telecommunications,2000,0.547,,2
+YH Global,1.0,2017-09-21,China,Shenzhen,"Supply chain, logistics, & delivery",1997,0.1821,,8
+Revolution Precrafted,1.0,2017-10-23,Philippines,Manila,Other,2015,0.0154,,2
+WeLab,1.0,2017-11-08,Hong Kong,Fintech,"Sequoia Capital China, ING, Alibaba Entrepreneurs Fund",2013,0.896,,13
+Maimai,1.0,2017-11-15,China,Beijing,Mobile & telecommunications,2013,0.3,,5
+Dxy.cn,1.0,2018-04-10,China,Hangzhou,Health,2000,0.672,,5
+Orbbec Technology,1.0,2018-05-21,China,Shenzhen,Hardware,2013,0.2,,8
+HMD Global,1.0,2018-05-21,Finland,Espoo,Mobile & telecommunications,2016,0.33,,6
+Huike Group,1.0,2018-05-24,China,Beijing,Edtech,2010,0.063,,4
+China Cloud,1.0,2018-06-11,China,Wuxi,Hardware,2010,0.5228,,31
+LinkDoc Technology,1.0,2018-07-05,China,Beijing,Health,2014,0.253,,10
+MediaMath,1.0,2018-07-10,United States,New York,Internet software & services,2007,0.6132,,14
+Movile,1.0,2018-07-12,Brazil,Sao Paulo,Mobile & telecommunications,1998,0.394,Acquired,4
+Kuaigou Dache,1.0,2018-07-13,China,Tianjin,"Supply chain, logistics, & delivery",,0.65,,9
+Pat McGrath Labs,1.0,2018-07-16,United States,New York,Consumer & retail,2016,0.082,,2
+Wacai,1.0,2018-07-18,China,Hangzhou,Mobile & telecommunications,2009,0.3686,Corporate,12
+FlashEx,1.0,2018-08-27,China,Beijing,"Supply chain, logistics, & delivery",2014,0.339,,22
+Banma Network Technologies,1.0,2018-09-13,China,Shanghai,Auto & transportation,2015,0.6968,,5
+Tresata,1.0,2018-10-10,United States,Charlotte,Fintech,2011,0.0519,,2
+Momenta,1.0,2018-10-17,China,Beijing,Artificial intelligence,2016,1.283,,28
+Hosjoy,1.0,2018-10-18,China,Nanjing,E-commerce & direct-to-consumer,2009,0.1385,,7
+Omio,1.0,2018-10-23,Germany,Berlin,Travel,2013,0.396,,22
+TERMINUS Technology,1.0,2018-10-25,China,Beijing,Hardware,2015,0.6296,,8
+BitFury,1.0,2018-11-06,Netherlands,Amsterdam,Hardware,2011,0.17,Acquired,22
+iFood,1.0,2018-11-13,Brazil,Osasco,"Supply chain, logistics, & delivery",2011,0.5919,,6
+Geek+,1.0,2018-11-21,China,Beijing,Hardware,2015,0.4336,,9
+REEF Technology,1.0,2018-12-10,United States,Miami,"Supply chain, logistics, & delivery",2015,0.4336,,9
+Globality,1.0,2019-01-22,United States,Menlo Park,Artificial intelligence,2015,0.3103,,20
+Ynsect,1.0,2019-02-21,France,Evry,Other,2011,0.3934,,20
+Intellifusion,1.0,2019-03-22,China,Shenzhen,Artificial intelligence,2014,0.2879,,36
+Liquid,1.0,2019-04-03,Japan,Tokyo,Fintech,2014,0.158,,8
+Poizon,1.0,2019-04-29,China,Shanghai,Mobile & telecommunications,2015,,,5
+VTS,1.0,2019-05-07,United States,New York,Internet software & services,2012,0.3272,,17
+SITECH DEV,1.0,2019-05-16,China,Guiyang,Other,2017,,,4
+KnowBox,1.0,2019-05-30,China,Beijing,Edtech,2014,0.3062,,13
+Yanolja,1.0,2019-06-10,South Korea,Seoul,Travel,2005,2.036,,11
+Meero,1.0,2019-06-18,France,Paris,Artificial intelligence,2016,0.2975,,10
+SumUp,1.0,2019-07-16,United Kingdom,London,Fintech,2011,1.365,Acquired,18
+Ibotta,1.0,2019-08-06,United States,Denver,Fintech,2011,0.0959,,19
+C2FO,1.0,2019-08-07,United States,Leawood,Fintech,2008,0.5397,,14
+Numbrs,1.0,2019-08-22,Switzerland,Zurich,Fintech,,0.1276,,6
+EBANX,1.0,2019-10-16,Brazil,Curitiba,Fintech,2012,0.46,,3
+KK Group,3.0,2019-10-23,China,Dongguan,E-commerce & direct-to-consumer,2014,0.6144,,15
+Alto Pharmacy,1.0,2020-01-30,United States,San Francisco,Health,2015,0.5881,,11
+Hotmart,1.0,2020-03-17,Netherlands,Amsterdam,E-commerce & direct-to-consumer,2011,0.1303,Acquired,6
+Emerging Markets Property Group,1.0,2020-04-28,United Arab Emirates,Dubai,Other,2015,0.279,,3
+Quizlet,1.0,2020-05-13,United States,San Francisco,Edtech,2005,0.062,,8
+Orca Bio,1.0,2020-06-17,United States,Menlo Park,Health,2016,0.192,,7
+Newlink Group,1.0,2020-07-10,China,Beijing,E-commerce & direct-to-consumer,2016,0.9784,,30
+Infobip,1.0,2020-07-30,Croatia,Vodnjan,Mobile & telecommunications,2006,0.8,,3
+Zwift,1.0,2020-09-16,United States,Long Beach,E-commerce & direct-to-consumer,2014,0.597,,13
+Playco,1.0,2020-09-21,Japan,Tokyo,Other,2020,0.1,,9
+Socar,1.0,2020-10-16,South Korea,Jeju-do,Auto & transportation,,0.1,,9
+Gousto,1.7,2020-11-03,United Kingdom,London,"Supply chain, logistics, & delivery",2012,0.361,,16
+Boom Supersonic,1.0,2020-12-16,United States,Englewood,Other,2014,0.2476,,22
+Qualia,1.0,2020-12-21,United States,San Francisco,Fintech,2015,0.2002,,7
+Quantum Metric,1.0,2021-01-07,United States,Colorado Springs,Data management & analytics,2015,0.251,,6
+News Break,1.0,2021-01-07,United States,Mountain View,Internet software & services,2015,0.1402,,5
+MadeiraMadeira,1.0,2021-01-07,Brazil,Parana,E-commerce & direct-to-consumer,2009,0.3046,,10
+PPRO,1.0,2021-01-19,United Kingdom,London,Fintech,2006,0.37,,9
+Splashtop,1.0,2021-01-27,United States,San Jose,Internet software & services,2006,0.1115,,18
+DriveNets,1.0,2021-01-27,Israel,Ra'anana,Internet software & services,2015,0.325,,10
+Flash Express,1.0,2021-02-01,Thailand,Bangkok,"Supply chain, logistics, & delivery",2017,0.36,,10
+Axiom Space,1.0,2021-02-16,United States,Houston,Other,2016,0.23,,12
+Locus Robotics,1.0,2021-02-17,United States,Wilmington,Hardware,2014,0.3158,,8
+Standard,1.0,2021-02-17,United States,San Francisco,Artificial intelligence,2017,0.2356,,11
+Sentry,1.0,2021-02-18,United States,San Francisco,Other,2011,0.1265,,5
+WeBull,1.0,2021-02-18,China,Changsha,Fintech,2016,0.2303,,7
+Skydio,1.0,2021-02-25,United States,Redwood City,"Supply chain, logistics, & delivery",2014,0.344,,12
+Newsela,1.0,2021-02-25,United States,New York,Internet software & services,2013,0.1707,,32
+Aqua Security,1.0,2021-03-10,Israel,Ramat Gan,Cybersecurity,2015,0.265,,9
+PatSnap,1.0,2021-03-16,Singapore,Internet software & services,"Sequoia Capital China, Shunwei Capital Partners, Qualgro",2007,0.3523,,10
+Evidation,1.0,2021-03-22,United States,San Mateo,Health,2012,0.2592,,15
+Sidecar Health,1.0,2021-01-26,United States,El Segundo,Fintech,2018,0.163,,10
+Feedzai,1.0,2021-03-24,United States,San Mateo,Artificial intelligence,2009,0.2778,,10
+Yunxuetang,1.0,2021-03-29,China,Suzhou,Edtech,2011,0.3973,,9
+Cameo,1.0,2021-03-30,United States,Chicago,Internet software & services,2016,0.1657,,20
+Fetch Rewards,1.0,2021-03-31,United States,Madison,E-commerce & direct-to-consumer,2014,0.3415,,12
+Hyperchain,1.0,2021-04-11,China,Hangzhou,Fintech,,0.249,,14
+The Zebra,1.0,2021-04-12,United States,Austin,E-commerce & direct-to-consumer,2012,0.2551,,11
+Clearcover,1.0,2021-04-13,United States,Chicago,Fintech,2016,0.307,,10
+Groq,1.0,2021-04-14,United States,Mountain View,Artificial intelligence,2016,0.3626,,14
+Fiture,1.0,2021-04-14,China,Chengdu,Health,2019,0.391,,15
+Injective Protocol,1.0,2021-04-20,United States,New York,Fintech,2018,0.0131,,12
+Sift,1.0,2021-04-22,United States,San Francisco,Artificial intelligence,2011,0.1565,,20
+SaltPay,1.0,2021-04-23,United Kingdom,London,Fintech,,0.1565,,20
+Capsule,1.0,2021-04-28,United States,New York,Health,2016,0.57,,11
+MOLOCO,1.5,2021-04-29,United States,Redwood City,Artificial intelligence,2013,0.1876,,8
+Mux,1.0,2021-04-30,United States,San Francisco,Internet software & services,2015,0.1739,,20
+XForcePlus,1.0,2021-06-01,China,Shanghai,Internet software & services,2015,0.2,,12
+Firefly Aerospace,1.1,2021-05-04,United States,Cedar Park,Other,2014,0.1003,,12
+HoneyBook,1.1,2021-05-04,United States,San Francisco,Internet software & services,2013,0.4803,,23
+Shift Technology,1.0,2021-05-05,France,Paris,Artificial intelligence,2014,0.3197,,11
+TensTorrent,1.0,2021-05-05,Canada,Toronto,Artificial intelligence,2016,0.221,,4
+Zihaiguo,1.0,2021-05-06,China,Chongqing,Consumer & retail,2018,0.0641,,5
+Forte Labs,1.0,2021-05-12,United States,San Francisco,Fintech,2018,0.0641,,5
+Axtria,1.0,2021-05-13,United States,Berkeley Heights,Data management & analytics,2009,0.2063,,9
+Amount,1.0,2021-05-17,United States,Chicago,Fintech,,0.1875,,9
+Vise,1.0,2021-05-18,United States,New York,Fintech,2016,0.1265,,22
+Printful,1.0,2021-05-24,United States,Charlotte,Other,2016,0.1265,,22
+Matrixport,1.05,2021-06-01,Singapore,Fintech,"Dragonfly Captial, Qiming Venture Partners, DST Global",,0.1265,,22
+Shippo,1.0,2021-06-02,United States,San Francisco,"Supply chain, logistics, & delivery",2013,0.154,,16
+Thirty Madison,1.0,2021-06-02,United States,New York,Health,1993,0.008,,2
+LetsGetChecked,1.0,2021-06-07,Ireland,Dublin,Health,2015,0.263,,10
+EcoFlow,1.0,2021-06-10,China,Shenzhen,Hardware,2017,0.1106,,13
+Carro,1.0,2021-06-14,Singapore,E-commerce & direct-to-consumer,"SingTel Innov8, Alpha JWC Ventures, Golden Gate Ventures",2015,0.6845,,31
+Tractable,1.0,2021-06-16,United Kingdom,London,Artificial intelligence,2014,0.1198,,10
+Bringg,1.0,2021-06-16,Israel,Tel Aviv,"Supply chain, logistics, & delivery",2013,0.1845,,14
+Claroty,1.0,2021-06-17,United States,New York,Cybersecurity,2015,0.632,,22
+JoyTunes,1.0,2021-06-21,Israel,Tel Aviv,Edtech,2011,0.0915,,10
+Aircall,1.0,2021-06-23,United States,New York,Internet software & services,2014,0.2256,,15
+SmartAsset,1.0,2021-06-24,United States,New York,Fintech,2012,0.1576,,17
+Morning Consult,1.0,2021-06-08,United States,Washington DC,Internet software & services,2014,0.091,,3
+Visier,1.0,2021-06-29,Canada,Vancouver,Internet software & services,2010,0.2165,,5
+ShipBob,1.0,2021-06-29,United States,Chicago,"Supply chain, logistics, & delivery",2014,0.3311,,13
+Blinkit,1.01,2021-06-30,India,Gurgaon,"Supply chain, logistics, & delivery",2013,0.5738,,9
+Kitopi,1.0,2021-07-01,United Arab Emirates,Dubai,"Supply chain, logistics, & delivery",2018,0.5022,,17
+bolttech,1.0,2021-07-01,Singapore,Fintech,"Mundi Ventures, Doqling Capital Partners, Activant Capital",2018,0.5022,,17
+MobileCoin,1.0,2021-07-07,United States,San Francisco,Fintech,2018,0.108,,12
+Lunar,1.0,2021-07-12,Denmark,Aarhus,Fintech,2015,0.3713,,18
+Amperity,1.0,2021-07-13,United States,Seattle,Artificial intelligence,2016,0.2173,,15
+Remote,1.0,2021-07-13,United States,San Francisco,Fintech,2016,0.2173,,15
+Pantheon Systems,1.0,2021-07-13,United States,San Francisco,Internet software & services,2020,0.0001,,1
+Xiaobing,1.0,2021-07-12,China,Beijing,Fintech,2020,,,9
+Carson Group,1.0,2021-07-14,United States,Lincoln,Fintech,,,,9
+GO1,1.0,2021-07-19,Australia,Brisbane,Internet software & services,2015,0.2732,,23
+Interos,1.0,2021-07-22,United States,Arlington,Fintech,2005,0.1323,,6
+BlackBuck,1.0,2021-07-22,India,Bengaluru,"Supply chain, logistics, & delivery",2015,0.3309,,20
+NIUM,1.0,2021-07-13,Singapore,Fintech,"Vertex Ventures SE Asia, Global Founders Capital, Visa Ventures",2014,0.2591,,22
+Unico,1.0,2021-08-03,Brazil,Sao Paulo,Artificial intelligence,2007,0.2359,,5
+Human Interest,1.0,2021-08-04,United States,San Francisco,Fintech,2015,0.335,,26
+Bluecore,1.0,2021-08-05,United States,New York,Artificial intelligence,2013,0.2381,,8
+Freshbooks,1.0,2021-08-10,Canada,Toronto,Fintech,2004,0.2037,,9
+Snorkel AI,1.0,2021-08-09,United States,Palo Alto,Artificial intelligence,2019,0.135,,10
+Gelato,1.0,2021-08-16,Norway,Oslo,E-commerce & direct-to-consumer,2007,0.2936,,9
+Maven Clinic,1.0,2021-08-17,United States,New York,Health,2014,0.1995,,26
+Dunamu,1.0,2021-07-22,South Korea,Seoul,Fintech,2012,0.0724,,10
+Shield AI,1.0,2021-08-24,United States,San Diego,Artificial intelligence,2015,0.3454,,6
+PicsArt,1.0,2021-08-26,United States,San Francisco,Mobile & telecommunications,,0.175,,9
+1KMXC,1.0,2021-08-30,China,Hangzhou,Hardware,2014,0.099,,8
+Cider,1.0,2021-09-02,Hong Kong,E-commerce & direct-to-consumer,"Andreessen Horowitz, DST Global, IDG Capital",2020,0.1315,,8
+Berlin Brands Group,1.0,2021-09-01,Germany,Berlin,E-commerce & direct-to-consumer,2005,0.9387,,2
+Agile Robots,1.0,2021-09-09,Germany,Munich,Hardware,2018,0.35,,14
+GrubMarket,1.2,2021-09-14,United States,San Francisco,E-commerce & direct-to-consumer,2013,0.3961,,55
+Mammoth Biosciences,1.0,2021-09-09,United States,Brisbane,Health,,,,1
+Orchard,1.0,2021-09-09,United States,New York,Fintech,,,,1
+Xendit,1.0,2021-09-14,Indonesia,Jakarta,Fintech,2014,0.215,,8
+TrueLayer,1.0,2021-09-21,United Kingdom,London,Fintech,2016,0.2718,,17
+Assembly,1.0,2021-09-21,United States,Culver City,Internet software & services,2019,,,3
+PandaDoc,1.0,2021-09-22,United States,San Francisco,Internet software & services,2016,0.2718,,17
+Keenon Robotics,1.0,2021-09-15,China,Shanghai,"Supply chain, logistics, & delivery",2010,0.2288,,13
+HAYDON,1.0,2021-09-24,China,Shanghai,Consumer & retail,2020,0.1,,2
+Ninja Van,1.0,2021-09-27,Singapore,"Supply chain, logistics, & delivery","B Capital Group, Monk's Hill Ventures, Dynamic Parcel Distribution",2014,0.9765,,15
+Vedantu,1.0,2021-09-29,India,Bengaluru,Edtech,2014,0.3084,,13
+TrialSpark,1.0,2021-09-30,United States,New York,Health,2014,0.2383,,14
+Ajaib,1.0,2021-10-04,Indonesia,Jakarta,Fintech,2018,0.2452,,12
+Licious,1.0,2021-10-05,India,Bengaluru,E-commerce & direct-to-consumer,2015,0.338,,21
+Masterworks,1.0,2021-10-05,United States,New York,Fintech,2017,0.11,,3
+Chronosphere,1.0,2021-10-07,United States,New York,Data management & analytics,2019,0.2553,,6
+Solo.io,1.0,2021-10-07,United States,Cambridge,Internet software & services,2017,0.1719,,3
+Swile,1.0,2021-10-11,France,Montpellier,Fintech,2016,0.3284,,8
+MobiKwik,1.0,2021-10-13,India,Gurugram,Fintech,2009,0.249,,31
+Zopa,1.0,2021-10-19,United Kingdom,London,Fintech,2005,0.6719,,17
+Dental Monitoring,1.0,2021-10-21,France,Paris,Health,2014,0.2101,,3
+CargoX,1.0,2021-10-21,Brazil,Sao Paulo,"Supply chain, logistics, & delivery",2015,0.3779,,18
+Fabric,1.0,2021-10-26,United States,New York,"Supply chain, logistics, & delivery",1999,,,1
+Augury,1.0,2021-10-26,United States,New York,Artificial intelligence,2011,0.294,,13
+Moka,1.0,2021-11-02,China,Beijing,Internet software & services,2015,0.1423,,8
+Tezign,1.0,2021-11-02,China,Shanghai,Internet software & services,2015,0.11,,14
+Vagaro,1.0,2021-11-03,United States,Dublin,Internet software & services,2009,0.0645,,2
+Drata,1.0,2021-11-08,United States,San Diego,Cybersecurity,2020,0.1282,,9
+Razor,1.0,2021-11-08,Germany,Berlin,Consumer & retail,2020,0.5587,,13
+OpenWeb,1.0,2021-11-09,United States,New York,Internet software & services,2012,0.213,,23
+Contrast Security,1.0,2021-11-09,United States,Los Altos,Cybersecurity,2014,0.269,,11
+Wrapbook,1.0,2021-11-10,United States,New York,Fintech,2018,0.1306,,8
+Gaussian Robotics,1.1,2021-11-10,China,Shanghai,Hardware,2013,0.2878,,17
+Mensa Brands,1.0,2021-11-16,India,Bengaluru,Other,2021,0.2286,,13
+Heyday,1.0,2021-11-16,United States,Chicago,E-commerce & direct-to-consumer,2017,0.0066,,10
+PLACE,1.0,2021-11-17,United States,Bellingham,Internet software & services,2020,0.1,,2
+Stytch,1.0,2021-11-18,United States,San Francisco,Cybersecurity,,0.126,,11
+Owkin,1.0,2021-11-18,United States,New York,Artificial Intelligence,2016,0.2541,,12
+Expel,1.0,2021-11-18,United States,Herndon,Cybersecurity,2016,0.2578,,11
+NoBroker,1.0,2021-11-23,India,Bengaluru,Internet software & services,2014,0.3714,,14
+Slice,1.0,2021-11-28,India,Bengaluru,Fintech,2015,0.3037,,30
+Thought Machine,1.0,2021-11-29,United Kingdom,London,Fintech,2014,0.4021,,15
+Lessen,1.0,2021-11-30,United States,Scottsdale,Internet software & services,2019,0.205,,4
+Clara,1.0,2021-12-06,Mexico,Mexico City,Fintech,2020,0.1085,,14
+YipitData,1.0,2021-12-06,United States,New York,Internet software & services,2008,0.492,,15
+Anyscale,1.0,2021-12-07,United States,Berkeley,Artificial Intelligence,2019,0.1606,,10
+Iodine Software,1.0,2021-12-01,United States,Austin,Data management & analytics,2010,,,3
+ReliaQuest,1.0,2021-12-01,United States,Tampa,Cybersecurity,2007,0.33,,4
+Pet Circle,1.0,2021-12-07,Australia,Alexandria,E-commerce & direct-to-consumer,2011,0.1263,,6
+Nature's Fynd,1.0,2021-07-19,United States,Chicago,Other,2012,0.5085,,20
+Lydia,1.0,2021-12-08,France,Paris,Fintech,2011,0.2603,,12
+SellerX,1.0,2021-12-09,Germany,Berlin,E-commerce & direct-to-consumer,2020,0.7667,,13
+SnapLogic,1.0,2021-12-13,United States,San Mateo,Internet software & services,2006,0.3979,,18
+Cadence,1.0,2021-12-14,United States,New York,Health,2020,0.141,,8
+Noname Security,1.0,2021-12-15,United States,Palo Alto,Cybersecurity,2020,0.22,,7
+Rothy's,1.0,2021-12-21,United States,San Francisco,Consumer & retail,2016,0.044,,6
+VOI,1.0,2021-12-21,Sweden,Stockholm,Travel,2018,0.5179,,33
+Haomao.AI,1.0,2021-12-22,China,Beijing,Artificial Intelligence,2019,0.2039,,7
+Kopi Kenangan,1.0,2021-12-27,Indonesia,Jakarta,Consumer & retail,2017,0.233,,13
+InFarm,1.0,2021-12-16,Germany,Berlin,Other,2013,0.6016,,22
+ONE,1.0,2021-12-08,Singapore,Internet software & services,"Temasek, Guggenheim Investments, Qatar Investment Authority",2011,0.486,,11
+Fractal Analytics,1.0,2022-01-05,India,Mumbai,Data management & analytics,2000,0.688,,6
+Assent Compliance,1.0,2022-01-06,Canada,Ottawa,"Supply chain, logistics, & delivery",2005,0.5016,,8
+CAIS,1.0,2022-01-11,United States,New York,Fintech,2009,0.283,,7
+Placer.ai,1.0,2022-01-12,United States,Los Altos,Artificial intelligence,2016,0.1663,,19
+Pentera,1.0,2022-01-11,Israel,Petah Tikva,Cybersecurity,2015,0.185,,6
+Darwinbox,1.0,2022-01-25,India,Hyderabad,Internet software & services,2015,0.1067,,10
+Minio,1.0,2022-01-26,United States,Palo Alto,Data management & analytics,2014,0.1263,,13
+Fever Labs,1.0,2022-01-26,United States,New York,Internet software & services,2012,0.3154,,26
+Esusu,1.0,2022-01-27,United States,New York,Fintech,2015,0.1444,,25
+Betterfly,1.0,2022-02-01,Chile,Santiago,Artificial intelligence,2018,0.2025,,13
+Dune Analytics,1.0,2022-02-02,Norway,Oslo,Data management & analytics,2018,0.0794,,12
+Scandit,1.0,2022-02-09,Switzerland,Zurich,"Supply chain, logistics, & delivery",2009,0.273,,12
+Payhawk,1.0,2022-02-14,United Kingdom,London,Fintech,2018,0.2365,,15
+Watershed,1.0,2022-02-08,United States,San Francisco,Internet software & services,,0.07,,4
+Axelar,1.0,2022-02-15,Canada,Waterloo,Internet software & services,2020,0.0638,,26
+CHEQ,1.0,2022-02-22,United States,New York,Cybersecurity,2014,0.171,,6
+Hasura,1.0,2022-02-22,India,Bengaluru,Internet software & services,2017,0.1365,,11
+Timescale,1.0,2022-02-22,United States,New York,Internet software & services,2015,0.1811,,7
+Scalapay,1.0,2022-02-23,Italy,Milan,Fintech,2019,0.7,,10
+Omada Health,1.0,2022-02-23,United States,San Francisco,Health,2011,0.4497,,30
+BlueVoyant,1.0,2022-02-23,United States,New York,Cybersecurity,2017,0.5255,,6
+Veev,1.0,2022-02-24,United States,San Mateo,Internet software & services,2008,0.6045,,11

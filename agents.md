@@ -1,0 +1,142 @@
+# agents.md: how QueryReady is built, and why
+
+This file is the build log and design rationale for QueryReady, a SQL interview practice site built for Tanner's Digital Product course project. It's written for any person or AI agent picking up the code: read it before changing things.
+
+## What the product is
+
+**Problem.** People preparing for data/analytics interviews need to practise SQL the way it's tested: interview-style questions, on unfamiliar but realistic data, under time pressure, with feedback. Existing practice sites use toy tables and generic prompts, and beginners hit a wall without a quick way to learn the concept they're missing.
+
+**Solution.** A free, public website where you:
+
+1. **Search any theme** you care about (coffee, NBA, Spotify…) and get **real Kaggle datasets**.
+2. **Practise interview questions** on that data, Easy → Medium → Hard, in a real SQL engine, with automatic grading, hints, solutions and interviewer follow-up questions.
+3. **Learn as you go** from a short, friendly **SQL field guide** (16 chapters). Every question links to the chapters it tests, and a wrong answer suggests what to read.
+4. **Take a 25-minute mock interview** (one Easy, one Medium, one Hard question, no solutions, hints cost points) and get a score, hire/no-hire verdict and debrief.
+5. **Track readiness**: a 0–100 score from concept mastery and recent mock scores, a concept map, and a "next step" recommendation.
+
+## Architecture (and why it's this simple)
+
+**Static site, no backend, no database server, no accounts.** Hosted on GitHub Pages from `trivera22/queryready`.
+
+| Piece | Choice | Why |
+|---|---|---|
+| Hosting | GitHub Pages (static files) | Requirement: publicly shippable, works without Claude, least effort. Free, HTTPS, no server to run. |
+| SQL engine | [sql.js](https://sql.js.org) 1.10.3 (SQLite compiled to WebAssembly), vendored in `vendor/` | Real SQL in the browser; every user gets their own private database, so there's nothing to host or secure. Vendored (not CDN) so the site doesn't break if a CDN is blocked. |
+| Data | 8 Kaggle datasets as CSV in `data/` + live Kaggle API | Built-in packs always work (demo-safe). Live search covers "any theme". |
+| Progress | `localStorage` in the user's browser | No login needed. Trade-off: progress doesn't sync across devices. |
+| Framework | None. Plain HTML/CSS/JS (`index.html`, `styles.css`, `app.js`) | Zero build step, easy to read for a course project, nothing to install. |
+
+### Files
+
+```
+index.html     page shell, nav, script tags
+styles.css     all styling (light + dark theme via prefers-color-scheme)
+app.js         the whole app: router, SQL engine, Kaggle client, grader, question generator, views
+packs.js       built-in dataset packs: metadata + 48 hand-written questions (window.QR_PACKS)
+guide.js       field guide chapters (window.QR_GUIDE)
+catalog.json   saved index of ~824 popular Kaggle CSV datasets across 120 themes (search fallback)
+data/*.csv     the built-in datasets, cleaned
+vendor/        sql.js (sql-wasm.js + sql-wasm.wasm) and its MIT licence
+```
+
+`app.js` sections, top to bottom: helpers → saved progress → SQL engine/CSV loader → packs → Kaggle client → question generator → run & grade → router → views (Find data, practice workspace, mock interview, field guide, readiness).
+
+## How Kaggle access works
+
+Tested on 2026-11-30 from a normal web page (not kaggle.com):
+
+- `GET https://www.kaggle.com/api/v1/datasets/list?search=<theme>&filetype=csv&sortBy=votes` works **without an API key or login**, and Kaggle sends CORS headers, so a browser page can call it directly.
+- `GET /api/v1/datasets/list/<owner>/<slug>` lists a dataset's files.
+- `GET /api/v1/datasets/download/<owner>/<slug>/<file>` redirects to a signed Google Storage URL and returns the CSV, **sometimes zipped** (`PK` header). `app.js` has a small zip reader (`unzipFirst`) using the browser's built-in `DecompressionStream("deflate-raw")`, including Zip64 sizes.
+- Kaggle rate-limits bursts (HTTP 429). The app makes one search call per search and 1–5 calls per dataset load, which stays well under it.
+
+**Fallbacks, in order:**
+1. If live search fails (offline, rate-limited, Kaggle changes CORS), the app searches `catalog.json`, a saved index of ~824 Kaggle datasets I pulled for 120 themes, and says so on screen.
+2. If a dataset download fails, the app links to its Kaggle page and the user can download the CSV and drop it into **Bring your own CSV**.
+3. The 8 built-in packs need no network beyond the site itself.
+
+**Why not a Kaggle API key?** Keys can't be put in a public static site (anyone could read them), and asking every user for their own key is friction. The keyless endpoints above were enough.
+
+**Limits.** Up to 4 CSVs per dataset, each ≤ 40 MB, ≤ 60 MB total, and ≤ 60,000 rows per table, so the browser stays responsive.
+
+## Built-in packs (the demo-safe core)
+
+All 8 are **CC0 / public domain** Kaggle datasets (licence shown on each pack):
+
+| Pack | Kaggle source | Tables |
+|---|---|---|
+| Coffee Shop Sales | ihelon/coffee-sales | coffee_sales |
+| Pizza Place Orders | mysarahmadbhat/pizza-place-sales (Jan–Mar 2015) | orders, order_details, pizzas, pizza_types |
+| Netflix Titles | shivamb/netflix-shows | titles |
+| Pokémon Stats | abcsds/pokemon | pokemon |
+| World Happiness 2021 | ajaypalsinghlo/world-happiness-report-2021 | happiness |
+| Unicorn Startups | deepcontractor/unicorn-companies-dataset | unicorns |
+| Summer Olympic Medals | divyansh22/summer-olympics-medals (1996–2008) | medals |
+| IMDb Top 1000 | harshitshankhdhar/imdb-dataset-of-top-1000-movies-and-tv-shows | movies |
+
+**Cleaning applied** (so questions test SQL, not parsing): snake_case column names; dates converted to ISO `YYYY-MM-DD` (SQLite compares and `strftime`s these correctly); money text like `$140` / `$604.5M` → numbers in billions; `"142 min"` → `runtime_min`; `"28,341,469"` → integer; empty → NULL; large tables trimmed (pizza to Q1, Olympics to 1996–2008) and unused long text columns dropped (cast, descriptions, poster links). Netflix `duration` was deliberately **left as text** because cleaning it is itself a classic interview question.
+
+**Questions.** 6 per pack (2 Easy, 2 Medium, 2 Hard) = 48, written by hand to mirror real screens: GROUP BY/HAVING, NULL traps, conditional counts, joins across 4 tables, "average of per-order totals", top-N per group, running totals, LAG, COUNT DISTINCT for team events, integer-division traps. Every answer key was **run and verified** against the data (Python sqlite3, then again in-browser with sql.js: 48/48 grade correct).
+
+Each question carries: `level`, `concepts` (field guide chapter ids), `prompt`, required `columns`, `solution`, `hint`, `followUp` (what an interviewer would ask next), `ordered`.
+
+## Grading
+
+Ported from Tanner's earlier "Draft Room SQL Screen" prototype and hardened:
+
+1. Run the user's SQL; take the last statement's result.
+2. Compare to the answer key's result: same column count, same row count, then row-by-row values (numbers within 0.05, so rounding differences don't fail you; column **names** don't have to match).
+3. If values match but order doesn't → "right rows, wrong order". If values match but columns are shuffled → says so.
+4. A wrong answer shows targeted feedback plus links to the relevant field guide chapters.
+
+## Question generator for any dataset (no AI)
+
+Requirement: the site must work separately from Claude, so questions for live Kaggle loads and uploads are generated by **plain code** (`generateQuestions` in `app.js`):
+
+1. Load each CSV into SQLite, inferring INTEGER / REAL / TEXT per column.
+2. Profile every column (distinct count, NULLs, ISO-date detection, id-like names).
+3. Assign roles: a **category** (2–40 distinct values, ideally ~8), a second small category, a numeric **measure** (not an id or year), a **label** (name/title-like), a **date**. The richest table becomes the main table.
+4. Fill templates that match those roles: row count; breakdown; top 10; average by group with HAVING; above-average subquery; COUNT DISTINCT; CASE pivot; NULL audit; trend by month; top 3 per group (ROW_NUMBER); share of total (window SUM); running total; and, when two tables share a key column, an INNER JOIN count and a LEFT JOIN "orphans" question.
+5. **Run every generated answer key** and drop any that error, return no rows, or return > 2,000 rows. Keep at most 3 per level.
+
+This is less creative than hand-written questions, but it's deterministic, free, works offline and can't produce a wrong answer key.
+
+## Field guide
+
+16 short chapters (`guide.js`): the interview playbook (how to talk through a question, SQL's order of execution), then SELECT, WHERE, ORDER BY/LIMIT, NULL, aggregates, GROUP BY, HAVING, DISTINCT, CASE, JOINs, subqueries, CTEs, window functions, dates, text. Each has a one-line gist, a short explanation, a runnable example against the built-in data, an **interview trap**, and a **"say it out loud"** line. Chapters open as a side drawer from any question (so you don't lose your place) and also live in their own **Field guide** tab with "practise it" links. Tone is deliberately short and friendly, not a textbook.
+
+## Mock interview and readiness scoring
+
+- **Mock:** random Easy + Medium + Hard from one dataset, 25-minute timer. Points: Easy 20, Medium 35, Hard 45. A solved question earns full points for ≤ 2 tries, −10% per extra try (floor 50%), ×0.7 if the hint was used. Verdicts: ≥ 85 Strong hire, ≥ 65 Hire, ≥ 40 Lean no hire, else Not yet. The debrief shows your query, the answer key and the follow-up question.
+- **Readiness (0–100):** 60% concept mastery (per concept: 2+ solved without the answer key = 1, 1 solved = 0.5, tried = 0.15) + 40% average of the last 3 mock scores. The "next step" picks the weakest concept in interview-priority order (GROUP BY, JOIN, WHERE, aggregates, HAVING, NULL, CASE, window…).
+
+These weights are product guesses, good candidates for the course's survey / A/B testing work (e.g. does showing the field guide link after a miss raise second-attempt success?).
+
+## Decisions log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-30 | Start from the Draft Room SQL Screen prototype's engine and grader, don't overwrite it | Proven pieces; keep the original as an earlier prototype for the course story. |
+| 2026-11-30 | First built as a Claude artifact, then **moved to a static GitHub Pages site** | Tanner: the product must ship publicly and work without Claude. Artifacts also can't call kaggle.com, a real site can. |
+| 2026-11-30 | Keyless Kaggle API from the browser + saved catalog fallback | Verified it works with CORS and no key; a key can't be public. |
+| 2026-11-30 | Bundle 8 hand-picked CC0 datasets with hand-written questions | The demo must never depend on a live API; high-quality questions where it matters most. |
+| 2026-11-30 | Code-generated questions for other datasets, validated by execution | "Works without Claude"; validation guarantees correct answer keys. |
+| 2026-11-30 | Progress in localStorage, no accounts | Least effort, no privacy/security burden. Cross-device sync is a possible later feature. |
+| 2026-11-30 | Vendor sql.js instead of a CDN | One less thing that can break during a demo. |
+
+## Running it locally
+
+Any static server works (the WebAssembly file won't load from `file://`):
+
+```
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+## Ideas not built yet
+
+- Cross-device progress (needs accounts + a database, e.g. Supabase).
+- More dialects (Postgres via PGlite) so users can practise the syntax their target company uses.
+- Optional AI-written questions behind a user-supplied API key.
+- Company-style question sets ("product analytics", "marketing", "finance").
+- Analytics events for the course experiments (A/B test hint timing, guide prompts).

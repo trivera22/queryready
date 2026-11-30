@@ -1,0 +1,785 @@
+/* QueryReady: SQL interview practice on real Kaggle data.
+   Plain static site: sql.js (SQLite in the browser) + Kaggle's public API. No backend. */
+(function () {
+"use strict";
+
+/* ---------- Small helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtBytes = b => b == null ? "?" : b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(0) + " KB" : (b / 1048576).toFixed(1) + " MB";
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+const LEVELS = ["Easy", "Medium", "Hard"];
+const KAGGLE = "https://www.kaggle.com";
+const PACKS = window.QR_PACKS;
+const GUIDE = window.QR_GUIDE;
+const CONCEPTS = GUIDE.filter(g => g.id !== "playbook");
+const chapter = id => GUIDE.find(g => g.id === id);
+
+/* ---------- Saved progress (this browser only) ---------- */
+const KEY = "queryready-v1";
+const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], custom: {} });
+let S = blank();
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) S = Object.assign(blank(), s); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function qs(id) { return S.q[id] || (S.q[id] = { attempts: 0, hint: false, revealed: false, solved: false, concepts: [] }); }
+function saveCsv(packId, tables) { try { localStorage.setItem("qr-csv-" + packId, JSON.stringify(tables)); return true; } catch (e) { return false; } }
+function loadCsv(packId) { try { return JSON.parse(localStorage.getItem("qr-csv-" + packId)); } catch (e) { return null; } }
+
+/* ---------- SQL engine ---------- */
+let SQL = null, db = null, active = null, expected = {}, lastResult = null;
+const sqlReady = initSqlJs({ locateFile: f => `vendor/${f}` }).then(l => (SQL = l));
+
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') { q = true; quoted = true; }
+    else if (c === ",") { row.push({ v: f, quoted }); f = ""; quoted = false; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push({ v: f, quoted }); f = ""; quoted = false;
+      if (row.length > 1 || row[0].v !== "") rows.push(row);
+      row = [];
+    } else f += c;
+  }
+  if (f !== "" || row.length) { row.push({ v: f, quoted }); rows.push(row); }
+  return rows;
+}
+
+const RESERVED = new Set("abort action add all alter and as asc between by case cast check collate column commit constraint create cross current default delete desc distinct drop else end escape except exists filter from full glob group having if in index inner insert intersect into is join key left like limit match natural not null of offset on or order outer over partition primary range references regexp rename replace right row rows select set table then to transaction union unique update using values view when where window with".split(" "));
+function cleanName(h, i, seen) {
+  let n = String(h || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  if (!n) n = "col_" + (i + 1);
+  if (/^[0-9]/.test(n)) n = "c_" + n;
+  if (RESERVED.has(n)) n += "_";
+  let base = n, k = 2; while (seen.has(n)) n = base + "_" + k++;
+  seen.add(n); return n;
+}
+
+const isMissing = c => !c || (!c.quoted && (c.v === "" || c.v === "NA" || c.v === "NaN" || c.v === "null" || c.v === "NULL"));
+function loadTable(dbx, name, csvText, note, maxRows) {
+  const raw = parseCSV(csvText.replace(/^﻿/, ""));
+  if (raw.length < 2) throw new Error(`${name} has no data rows`);
+  const seen = new Set();
+  const header = raw[0].map((c, i) => cleanName(c.v, i, seen));
+  let body = raw.slice(1);
+  const truncated = maxRows && body.length > maxRows ? body.length : 0;
+  if (truncated) body = body.slice(0, maxRows);
+  const types = header.map((_, j) => {
+    let allInt = true, allNum = true, any = false;
+    for (const r of body) {
+      const cell = r[j]; if (isMissing(cell)) continue;
+      any = true;
+      const v = cell.v.trim();
+      if (cell.quoted && v !== cell.v) { allNum = allInt = false; break; }
+      if (v === "" || isNaN(Number(v)) || /^0\d/.test(v) || /^0x/i.test(v)) { allNum = allInt = false; break; }
+      if (!/^-?\d+$/.test(v)) allInt = false;
+    }
+    if (!any) return "TEXT";
+    return allNum ? (allInt ? "INTEGER" : "REAL") : "TEXT";
+  });
+  dbx.run(`CREATE TABLE ${name} (${header.map((h, j) => `${h} ${types[j]}`).join(", ")})`);
+  const stmt = dbx.prepare(`INSERT INTO ${name} VALUES (${header.map(() => "?").join(",")})`);
+  dbx.run("BEGIN");
+  for (const r of body) stmt.run(header.map((_, j) => { const c = r[j]; if (isMissing(c)) return null; return types[j] === "TEXT" ? c.v : Number(c.v); }));
+  dbx.run("COMMIT"); stmt.free();
+  return { name, note: note || "", cols: header.map((h, j) => ({ name: h, type: types[j], orig: raw[0][j] ? raw[0][j].v : h })), rows: body.length, truncated };
+}
+
+/* ---------- Packs (datasets + questions) ---------- */
+const builtins = PACKS.map(p => Object.assign({ builtin: true }, p));
+function allPacks() { return builtins.concat(Object.values(S.custom)); }
+function packById(id) { return allPacks().find(p => p.id === id); }
+
+async function openPack(pack, csvTables) {
+  await sqlReady;
+  setBusy(`Loading ${pack.name}…`);
+  let tablesCsv = csvTables;
+  if (!tablesCsv) {
+    if (pack.builtin) tablesCsv = await Promise.all(pack.tables.map(async t => ({ name: t.name, note: t.note, csv: await (await fetch(`data/${t.name}.csv`)).text() })));
+    else tablesCsv = loadCsv(pack.id);
+    if (!tablesCsv && pack.kaggle) { const got = await fetchKaggleTables(pack.kaggle, pack.files); tablesCsv = got.tables; }
+    if (!tablesCsv) throw new Error("This upload wasn't saved in this browser. Drop the CSV in again from the Find data page.");
+  }
+  if (db) db.close();
+  db = new SQL.Database();
+  const meta = tablesCsv.map(t => loadTable(db, t.name, t.csv, t.note, pack.builtin ? 0 : 60000));
+  active = { pack, meta, tablesCsv };
+  expected = {};
+  for (const q of pack.questions) { const r = execOn(db, q.solution); expected[q.id] = r.res; }
+  S.packId = pack.id; save();
+  lastResult = null;
+  setBusy(null);
+  return active;
+}
+
+/* ---------- Kaggle ---------- */
+async function timed(url, ms) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status === 429 ? "Kaggle is rate-limiting requests. Wait a minute and try again." : `Kaggle answered ${r.status}`); return r; }
+  finally { clearTimeout(t); }
+}
+let catalog = null;
+async function kaggleSearch(q) {
+  try {
+    const r = await timed(`${KAGGLE}/api/v1/datasets/list?search=${encodeURIComponent(q)}&filetype=csv&sortBy=votes&maxSize=60000000`, 9000);
+    const j = await r.json();
+    return { live: true, items: j.slice(0, 12).map(d => ({ ref: d.refNullable || d.ref, title: d.titleNullable || d.title, sub: d.subtitleNullable || "", bytes: d.totalBytesNullable, lic: d.licenseNameNullable || "", votes: d.voteCountNullable || 0, upd: (d.lastUpdatedNullable || "").slice(0, 10) })) };
+  } catch (e) {
+    if (!catalog) { try { catalog = await (await fetch("catalog.json")).json(); } catch (_) { catalog = { items: [] }; } }
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = catalog.items.map(d => { const hay = (d.title + " " + d.sub + " " + d.ref + " " + (d.themes || []).join(" ")).toLowerCase(); return [words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0), d]; })
+      .filter(([s]) => s > 0).sort((a, b) => b[0] - a[0] || b[1].votes - a[1].votes).slice(0, 12).map(x => x[1]);
+    return { live: false, error: e.name === "AbortError" ? "Kaggle took too long to answer" : e.message, items: hits };
+  }
+}
+async function kaggleFiles(ref) {
+  const r = await timed(`${KAGGLE}/api/v1/datasets/list/${ref}`, 12000);
+  const j = await r.json();
+  return (j.datasetFiles || []).filter(f => /\.csv$/i.test(f.name)).map(f => ({ name: f.name, bytes: f.totalBytes }));
+}
+async function unzipFirst(buf) {
+  const dv = new DataView(buf), u = new Uint8Array(buf);
+  let eocd = -1; for (let i = u.length - 22; i >= Math.max(0, u.length - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("Couldn't read the zip file from Kaggle");
+  let cd = dv.getUint32(eocd + 16, true);
+  if (cd === 0xffffffff) { const loc = eocd - 20; const z64 = Number(dv.getBigUint64(loc + 8, true)); cd = Number(dv.getBigUint64(z64 + 48, true)); }
+  let p = cd, entry = null;
+  while (dv.getUint32(p, true) === 0x02014b50) {
+    const method = dv.getUint16(p + 10, true); let cs = dv.getUint32(p + 20, true), us = dv.getUint32(p + 24, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true); let off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    let x = p + 46 + nl; const xe = x + xl;
+    while (x < xe) { const id = dv.getUint16(x, true), sz = dv.getUint16(x + 2, true); if (id === 1) { let q = x + 4; if (us === 0xffffffff) { us = Number(dv.getBigUint64(q, true)); q += 8; } if (cs === 0xffffffff) { cs = Number(dv.getBigUint64(q, true)); q += 8; } if (off === 0xffffffff) off = Number(dv.getBigUint64(q, true)); } x += 4 + sz; }
+    if (/\.csv$/i.test(name)) { entry = { method, cs, off }; break; }
+    p = xe + cl;
+  }
+  if (!entry) throw new Error("No CSV inside the zip");
+  const lnl = dv.getUint16(entry.off + 26, true), lxl = dv.getUint16(entry.off + 28, true);
+  const start = entry.off + 30 + lnl + lxl, data = u.slice(start, start + entry.cs);
+  if (entry.method === 0) return data.buffer;
+  return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+}
+function decodeText(buf) { try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { return new TextDecoder("windows-1252").decode(buf); } }
+function tableNameFor(file, used) { const base = file.split("/").pop().replace(/\.csv$/i, ""); return cleanName(base, 0, used); }
+async function fetchKaggleTables(ref, files, onStep) {
+  let list = files;
+  if (!list) list = await kaggleFiles(ref);
+  if (!list.length) throw new Error("This dataset has no CSV files Kaggle will hand out directly.");
+  list = list.slice().sort((a, b) => (a.bytes || 0) - (b.bytes || 0));
+  const pick = []; let total = 0;
+  for (const f of list) { if (pick.length >= 4) break; if ((f.bytes || 0) > 40e6) continue; if (total + (f.bytes || 0) > 60e6) continue; pick.push(f); total += f.bytes || 0; }
+  if (!pick.length) throw new Error("Every CSV in this dataset is over 40 MB, too big to practise on in a browser.");
+  const used = new Set(), tables = [];
+  for (const f of pick) {
+    onStep && onStep(`Downloading ${f.name} (${fmtBytes(f.bytes)})…`);
+    const r = await timed(`${KAGGLE}/api/v1/datasets/download/${ref}/${f.name.split("/").map(encodeURIComponent).join("/")}`, 90000);
+    let buf = await r.arrayBuffer();
+    const head = new Uint8Array(buf, 0, 2);
+    if (head[0] === 0x50 && head[1] === 0x4b) buf = await unzipFirst(buf);
+    tables.push({ name: tableNameFor(f.name, used), note: `From ${f.name} on Kaggle.`, csv: decodeText(buf), file: f.name });
+  }
+  return { tables, files: pick, skipped: list.length - pick.length };
+}
+
+/* ---------- Question generator for any dataset (plain code, no AI) ---------- */
+function profile(dbx, meta) {
+  const t = meta.name, n = meta.rows;
+  return meta.cols.map(c => {
+    const r = dbx.exec(`SELECT COUNT(DISTINCT ${c.name}), SUM(${c.name} IS NULL), MAX(LENGTH(${c.name})) FROM ${t}`)[0].values[0];
+    const sample = dbx.exec(`SELECT ${c.name} FROM ${t} WHERE ${c.name} IS NOT NULL LIMIT 50`);
+    const vals = sample.length ? sample[0].values.map(v => v[0]) : [];
+    const isDate = c.type === "TEXT" && vals.length > 0 && vals.every(v => /^\d{4}-\d{2}-\d{2}/.test(v));
+    const idLike = /(^id$|_id$|^id_|_no$|^no$|number$|_code$|^code$|zip|postal|phone|lat|lon|^index$|^unnamed)/.test(c.name);
+    return { name: c.name, type: c.type, distinct: r[0], nulls: r[1] || 0, maxLen: r[2] || 0, isDate, idLike, n };
+  });
+}
+function roles(P, n, dep) {
+  // Pick the columns a question can lean on: a category (C), a second category (C2), a measure (M), a label (L), a date (D).
+  const catScore = c => Math.abs(Math.log(c.distinct / 8)) + c.nulls / n;
+  const cats = P.filter(c => !c.isDate && c.distinct >= 2 && c.distinct <= 40 && c.nulls < n * 0.5 && (c.type === "TEXT" || (c.type === "INTEGER" && /year|season|generation|level|grade|class|rating|month/.test(c.name)))).sort((a, b) => catScore(a) - catScore(b));
+  const nums = P.filter(c => (c.type === "REAL" || c.type === "INTEGER") && !c.idLike && c.distinct > 5 && !/year/.test(c.name)).sort((a, b) => a.nulls - b.nulls || b.distinct - a.distinct);
+  const labels = P.filter(c => c.type === "TEXT" && !c.isDate && c.distinct >= Math.min(n, 30) * 0.5 && c.maxLen <= 80).sort((a, b) => (/(name|title)/.test(b.name) ? 1 : 0) - (/(name|title)/.test(a.name) ? 1 : 0) || b.distinct - a.distinct);
+  const dates = P.filter(c => c.isDate && c.nulls < n);
+  const C = cats[0], M = nums[0], D = dates[0];
+  const C2 = cats.find(c => c !== C && c.distinct <= 6 && c.type === "TEXT" && C && dep(C, c));
+  const L = labels.find(l => !C || l.name !== C.name);
+  return { cats, C, C2, M, L, D, score: (C ? 2 : 0) + (M ? 2 : 0) + (L ? 1 : 0) + (D ? 1 : 0) + (C2 ? 1 : 0) };
+}
+function generateQuestions(dbx, metas, packId) {
+  const ranked = metas.map(m => { const P = profile(dbx, m); return { m, P, R: roles(P, m.rows, (a, b) => dbx.exec(`SELECT COUNT(*) FROM (SELECT DISTINCT ${a.name}, ${b.name} FROM ${m.name})`)[0].values[0][0] > a.distinct + 1) }; }).sort((a, b) => b.R.score - a.R.score || b.m.rows - a.m.rows);
+  const main = ranked[0].m, P = ranked[0].P, T = main.name, n = main.rows;
+  const { C, C2, M, L, D } = ranked[0].R;
+  const withNulls = P.filter(c => c.nulls > 0).sort((a, b) => b.nulls - a.nulls)[0];
+  const out = [];
+  const add = (level, title, concepts, prompt, columns, solution, hint, followUp) => out.push({ id: `${packId}-g${out.length + 1}`, title, level, concepts, prompt, columns, solution, hint, followUp, ordered: true, generated: true });
+  add("Easy", "Size up the table", ["select", "agg"], `<p>Before anything else, an interviewer expects you to look at the data. How many rows are in <code>${T}</code>?</p>`, ["row_count"],
+    `SELECT COUNT(*) AS row_count\nFROM ${T};`, "COUNT(*) counts every row, NULLs included.", "What would you check next to understand what one row represents?");
+  if (C) add("Easy", `Breakdown by ${C.name}`, ["group", "agg", "order"], `<p>How many rows are there for each value of <code>${C.name}</code>? Most common first; break ties alphabetically.</p>`, [C.name, "row_count"],
+    `SELECT ${C.name}, COUNT(*) AS row_count\nFROM ${T}\nGROUP BY ${C.name}\nORDER BY row_count DESC, ${C.name};`, `GROUP BY ${C.name}, then COUNT(*). Sort by the count descending.`, `Does a NULL ${C.name} show up as its own group? Should it?`);
+  if (M && L) add("Easy", `Top 10 by ${M.name}`, ["order", "null"], `<p>Return the 10 rows with the highest <code>${M.name}</code>, showing <code>${L.name}</code> and <code>${M.name}</code>. Skip rows where ${M.name} is missing, and break ties by ${L.name}.</p>`, [L.name, M.name],
+    `SELECT ${L.name}, ${M.name}\nFROM ${T}\nWHERE ${M.name} IS NOT NULL\nORDER BY ${M.name} DESC, ${L.name}\nLIMIT 10;`, "Filter NULLs with IS NOT NULL, sort descending, LIMIT 10.", "If two rows tie at 10th place, which one should make the list?");
+  if (C && M) {
+    const sizes = dbx.exec(`SELECT COUNT(*) FROM ${T} GROUP BY ${C.name} ORDER BY 1`)[0].values.map(v => v[0]);
+    const k = Math.max(2, sizes[Math.floor(sizes.length / 3)] || 2);
+    add("Medium", `Average ${M.name} by ${C.name}`, ["group", "having", "agg"], `<p>For each <code>${C.name}</code> with at least <strong>${k}</strong> rows, return the row count and the average <code>${M.name}</code> rounded to 2 decimals. Highest average first.</p>`, [C.name, "row_count", "avg_" + M.name],
+      `SELECT ${C.name}, COUNT(*) AS row_count, ROUND(AVG(${M.name}), 2) AS avg_${M.name}\nFROM ${T}\nGROUP BY ${C.name}\nHAVING COUNT(*) >= ${k}\nORDER BY avg_${M.name} DESC;`, "The minimum-rows rule is about groups, so it goes in HAVING, not WHERE.", "Why might a tiny group top this list, and why does the HAVING filter help?");
+    add("Medium", `Above the overall average`, ["subquery", "group"], `<p>For each <code>${C.name}</code>, count how many rows have <code>${M.name}</code> above the <strong>overall</strong> average ${M.name}. Most first, ties alphabetically. Leave out groups with none.</p>`, [C.name, "above_avg"],
+      `SELECT ${C.name}, COUNT(*) AS above_avg\nFROM ${T}\nWHERE ${M.name} > (SELECT AVG(${M.name}) FROM ${T})\nGROUP BY ${C.name}\nORDER BY above_avg DESC, ${C.name};`, `A scalar subquery computes the average once: (SELECT AVG(${M.name}) FROM ${T}).`, "How would you compare each row to its own group's average instead?");
+  }
+  if (C && !M) {
+    const sizes = dbx.exec(`SELECT COUNT(*) FROM ${T} GROUP BY ${C.name} ORDER BY 1`)[0].values.map(v => v[0]);
+    const k = sizes[Math.floor(sizes.length / 2)] || 2;
+    add("Medium", `Big ${C.name} groups only`, ["group", "having"], `<p>Return each <code>${C.name}</code> with <strong>at least ${k}</strong> rows, and its row count. Most first, ties alphabetically.</p>`, [C.name, "row_count"],
+      `SELECT ${C.name}, COUNT(*) AS row_count\nFROM ${T}\nGROUP BY ${C.name}\nHAVING COUNT(*) >= ${k}\nORDER BY row_count DESC, ${C.name};`, "A filter on COUNT(*) has to go in HAVING, because WHERE runs before the groups exist.", "Why can't the count filter live in WHERE?");
+  }
+  if (C && L) add("Medium", `Unique ${L.name} per ${C.name}`, ["distinct", "group"], `<p>For each <code>${C.name}</code>, how many <strong>distinct</strong> <code>${L.name}</code> values are there? Most first, ties alphabetically.</p>`, [C.name, "distinct_" + L.name],
+    `SELECT ${C.name}, COUNT(DISTINCT ${L.name}) AS distinct_${L.name}\nFROM ${T}\nGROUP BY ${C.name}\nORDER BY distinct_${L.name} DESC, ${C.name};`, `COUNT(DISTINCT ${L.name}) counts each value once.`, `How is this different from COUNT(${L.name})? When would they match?`);
+  if (C && C2) {
+    const vals = dbx.exec(`SELECT DISTINCT ${C2.name} FROM ${T} WHERE ${C2.name} IS NOT NULL ORDER BY 1 LIMIT 3`)[0].values.map(v => v[0]);
+    const q = v => `'${String(v).replace(/'/g, "''")}'`;
+    const colName = v => cleanName("n_" + v, 0, new Set());
+    add("Medium", `Pivot ${C2.name} into columns`, ["case", "group"], `<p>For each <code>${C.name}</code>, count rows for each of these <code>${C2.name}</code> values as separate columns: ${vals.map(v => `<code>${esc(v)}</code>`).join(", ")}. Sort by ${C.name}.</p>`, [C.name, ...vals.map(colName)],
+      `SELECT ${C.name},\n${vals.map(v => `       SUM(CASE WHEN ${C2.name} = ${q(v)} THEN 1 ELSE 0 END) AS ${colName(v)}`).join(",\n")}\nFROM ${T}\nGROUP BY ${C.name}\nORDER BY ${C.name};`, "Conditional counting: SUM(CASE WHEN col = 'x' THEN 1 ELSE 0 END), one per output column.", "How would you add a total column and a percentage column?");
+    add("Hard", `Most common ${C2.name} per ${C.name}`, ["window", "cte", "group"], `<p>For each <code>${C.name}</code>, which <code>${C2.name}</code> appears most often? Return ${C.name}, ${C2.name} and row_count. Ties go to the alphabetically first ${C2.name}. Sort by ${C.name}.</p>`, [C.name, C2.name, "row_count"],
+      `WITH counts AS (\n  SELECT ${C.name}, ${C2.name}, COUNT(*) AS row_count\n  FROM ${T}\n  WHERE ${C2.name} IS NOT NULL\n  GROUP BY ${C.name}, ${C2.name}\n), ranked AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY ${C.name} ORDER BY row_count DESC, ${C2.name}) AS rn\n  FROM counts\n)\nSELECT ${C.name}, ${C2.name}, row_count\nFROM ranked\nWHERE rn = 1\nORDER BY ${C.name};`, "Count per pair in one CTE, rank inside each group with ROW_NUMBER in a second, keep rn = 1.", "What changes if you want every tied value, not just one?");
+  }
+  if (withNulls) add("Medium", `Missing-data audit`, ["null", "case", "agg"], `<p>Data quality check: return the total rows, the number of rows where <code>${withNulls.name}</code> is missing, and the percentage missing (rounded to 1 decimal).</p>`, ["total_rows", "missing", "pct_missing"],
+    `SELECT COUNT(*) AS total_rows,\n       SUM(CASE WHEN ${withNulls.name} IS NULL THEN 1 ELSE 0 END) AS missing,\n       ROUND(100.0 * SUM(CASE WHEN ${withNulls.name} IS NULL THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct_missing\nFROM ${T};`, "COUNT(*) - COUNT(col) also gives the missing count. Multiply by 100.0 to avoid integer division.", "Would you drop these rows, fill them, or leave them? What would you ask first?");
+  if (D) add("Medium", `Trend by month`, ["dates", "group"], `<p>Count rows per month using <code>${D.name}</code>. Return <code>month</code> as YYYY-MM and the count, in calendar order.</p>`, ["month", "row_count"],
+    `SELECT strftime('%Y-%m', ${D.name}) AS month, COUNT(*) AS row_count\nFROM ${T}\nWHERE ${D.name} IS NOT NULL\nGROUP BY month\nORDER BY month;`, `strftime('%Y-%m', ${D.name}) turns a date into its year-month.`, "How would you show month-over-month change? (LAG)");
+  if (C && M && L) add("Hard", `Top 3 per ${C.name}`, ["window", "cte"], `<p>Within each <code>${C.name}</code>, find the 3 rows with the highest <code>${M.name}</code> (ties broken by ${L.name}). Return ${C.name}, ${L.name}, ${M.name} and <code>rank_in_group</code>, sorted by ${C.name} then rank.</p>`, [C.name, L.name, M.name, "rank_in_group"],
+    `WITH ranked AS (\n  SELECT ${C.name}, ${L.name}, ${M.name},\n         ROW_NUMBER() OVER (PARTITION BY ${C.name} ORDER BY ${M.name} DESC, ${L.name}) AS rank_in_group\n  FROM ${T}\n  WHERE ${M.name} IS NOT NULL\n)\nSELECT ${C.name}, ${L.name}, ${M.name}, rank_in_group\nFROM ranked\nWHERE rank_in_group <= 3\nORDER BY ${C.name}, rank_in_group;`, "Rank inside a CTE with ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...), then filter rank <= 3 outside.", "What changes if you use RANK() instead of ROW_NUMBER()?");
+  if (C) add("Hard", `Share of total`, ["window", "group"], `<p>For each <code>${C.name}</code>, return its row count and its share of all rows as a percentage rounded to 1 decimal (<code>pct_of_total</code>). Largest first, ties alphabetically.</p>`, [C.name, "row_count", "pct_of_total"],
+    `SELECT ${C.name}, COUNT(*) AS row_count,\n       ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct_of_total\nFROM ${T}\nGROUP BY ${C.name}\nORDER BY row_count DESC, ${C.name};`, "SUM(COUNT(*)) OVER () adds up the group counts across all groups, on every row.", "How would you do this without a window function? (Scalar subquery for the total.)");
+  if (D && M) add("Hard", `Running total of ${M.name}`, ["window", "cte", "dates"], `<p>Sum <code>${M.name}</code> by month (YYYY-MM from <code>${D.name}</code>), and show a running total. Return month, total and running_total, both rounded to 2 decimals, in calendar order.</p>`, ["month", "total", "running_total"],
+    `WITH monthly AS (\n  SELECT strftime('%Y-%m', ${D.name}) AS month, SUM(${M.name}) AS total\n  FROM ${T}\n  WHERE ${D.name} IS NOT NULL\n  GROUP BY month\n)\nSELECT month, ROUND(total, 2) AS total,\n       ROUND(SUM(total) OVER (ORDER BY month), 2) AS running_total\nFROM monthly\nORDER BY month;`, "Aggregate to months in a CTE, then SUM(total) OVER (ORDER BY month).", "How would you restart the running total each year?");
+  // Joins when there's more than one table with a shared column
+  for (let i = 0; i < metas.length && out.filter(q => q.concepts.includes("join")).length < 2; i++) for (let j = 0; j < metas.length; j++) {
+    if (i === j) continue;
+    const A = metas[i], B = metas[j];
+    const shared = A.cols.map(c => c.name).find(nm => B.cols.some(c => c.name === nm) && /(id|key|code|name)/.test(nm));
+    if (!shared || out.some(q => q.solution.includes(`${A.name} AS a`) || q.solution.includes(`${B.name} AS a`))) continue;
+    add("Medium", `Match ${A.name} to ${B.name}`, ["join", "agg"], `<p>Join <code>${A.name}</code> to <code>${B.name}</code> on <code>${shared}</code>. How many joined rows are there?</p>`, ["joined_rows"],
+      `SELECT COUNT(*) AS joined_rows\nFROM ${A.name} AS a\nJOIN ${B.name} AS b ON b.${shared} = a.${shared};`, "INNER JOIN on the shared key, then COUNT(*).", `Is ${shared} unique in each table? If not, what does that do to the row count?`);
+    add("Hard", `Orphans in ${A.name}`, ["join", "null"], `<p>How many rows in <code>${A.name}</code> have <strong>no</strong> matching <code>${shared}</code> in <code>${B.name}</code>?</p>`, ["unmatched_rows"],
+      `SELECT COUNT(*) AS unmatched_rows\nFROM ${A.name} AS a\nLEFT JOIN ${B.name} AS b ON b.${shared} = a.${shared}\nWHERE b.${shared} IS NULL;`, "LEFT JOIN keeps every row of the left table; rows with no match have NULLs on the right.", "How would NOT EXISTS express the same thing?");
+    break;
+  }
+  // Keep only questions whose answer key runs and returns rows
+  const ok = out.filter(q => { const r = execOn(dbx, q.solution); return !r.error && r.res && r.res.values.length > 0 && r.res.values.length <= 2000; });
+  // Keep it interview-sized: at most 3 per level, joins first, ids renumbered so progress keys stay stable per dataset
+  const kept = [];
+  for (const lv of LEVELS) kept.push(...ok.filter(q => q.level === lv).sort((a, b) => (b.concepts.includes("join") ? 1 : 0) - (a.concepts.includes("join") ? 1 : 0)).slice(0, 3));
+  return kept.map(q => Object.assign(q, { id: `${packId}-${q.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }));
+}
+
+/* ---------- Running and grading ---------- */
+function execOn(dbx, sql) {
+  try {
+    let last = null;
+    for (const stmt of dbx.iterateStatements(sql)) {
+      const columns = stmt.getColumnNames(), values = [];
+      while (stmt.step()) { values.push(stmt.get()); if (values.length > 20000) break; }
+      if (columns.length) last = { columns, values };
+    }
+    return { res: last };
+  } catch (err) { return { error: err.message || String(err) }; }
+}
+const asNum = v => (typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" && !isNaN(Number(v)) ? Number(v) : null));
+function cellEq(a, b) {
+  if (a === null || b === null) return a === b;
+  const na = asNum(a), nb = asNum(b);
+  if (na !== null && nb !== null) return Math.abs(na - nb) <= 0.051 + Math.abs(nb) * 1e-9;
+  return String(a).trim() === String(b).trim();
+}
+const rowEq = (a, b) => a.length === b.length && a.every((v, i) => cellEq(v, b[i]));
+const keyOf = r => JSON.stringify(r.map(v => { const n = asNum(v); return n === null ? v : Math.round(n * 10) / 10; }));
+const sortRows = rows => rows.map(r => [keyOf(r), r]).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)).map(x => x[1]);
+const rowSetEq = (a, b) => { const A = sortRows(a), B = sortRows(b); return A.length === B.length && A.every((r, i) => rowEq(r, B[i])); };
+function grade(q, res) {
+  const exp = expected[q.id];
+  if (!exp) return { ok: false, msg: "The answer key for this question didn't run on this data." };
+  if (!res) return { ok: false, msg: "Your query didn't return a result. The last statement should be a SELECT." };
+  if (res.columns.length !== exp.columns.length) return { ok: false, msg: `Expected ${exp.columns.length} column${exp.columns.length === 1 ? "" : "s"} (${exp.columns.join(", ")}). Yours returned ${res.columns.length}.` };
+  if (res.values.length !== exp.values.length) return { ok: false, msg: `You returned ${plural(res.values.length, "row")}; the answer has ${exp.values.length}. Check your filters, GROUP BY and LIMIT.` };
+  if (q.ordered !== false && res.values.every((r, i) => rowEq(r, exp.values[i]))) return { ok: true };
+  if (q.ordered === false && rowSetEq(res.values, exp.values)) return { ok: true };
+  if (rowSetEq(res.values, exp.values)) return { ok: false, msg: "Right rows, wrong order. Re-read the sorting instructions, including tie-breakers." };
+  const ms = rows => sortRows(rows.map(r => sortRows(r.map(v => [v])).map(x => x[0])));
+  const A = ms(res.values), B = ms(exp.values);
+  if (A.every((r, i) => rowEq(r, B[i]))) return { ok: false, msg: `The values are right but the columns are in a different order. Return: ${exp.columns.join(", ")}.` };
+  return { ok: false, msg: "Row count matches, but some values don't. Check rounding, which column each value comes from, and NULL handling." };
+}
+
+/* ---------- Layout shell ---------- */
+const VIEWS = { find: "Find data", practice: "Practice", mock: "Mock interview", guide: "Field guide", ready: "Readiness" };
+function route() {
+  const h = (location.hash || "#find").slice(1); const [view, arg] = h.split("-", 2).length ? [h.split("-")[0], h.slice(h.indexOf("-") + 1)] : [h];
+  const v = VIEWS[view] ? view : "find";
+  document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
+  if (v !== "mock" && mock && mock.running) { /* leaving a running mock keeps it running */ }
+  closeDrawer();
+  const r = { find: renderFind, practice: renderPractice, mock: renderMock, guide: () => renderGuide(h.includes("-") ? arg : null), ready: renderReady }[v];
+  Promise.resolve(r()).catch(err => { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message || err)}</div></div>`; setBusy(null); });
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener("hashchange", route);
+function go(hash) { if (location.hash === "#" + hash) route(); else location.hash = hash; }
+function setBusy(msg) { const b = $("busy"); if (!b) return; b.hidden = !msg; b.textContent = msg || ""; }
+
+/* ---------- Find data ---------- */
+const THEMES = ["coffee", "sports", "movies", "music", "video games", "finance", "health", "travel", "climate", "startups", "food", "education"];
+let lastSearch = { q: "", lib: null, kag: null };
+function renderFind() {
+  const recent = Object.values(S.custom);
+  $("view").innerHTML = `
+  <section class="strip"><div class="wrap">
+    <div>
+      <h1>Practise SQL interviews on real Kaggle data.</h1>
+      <p class="lede">Search any theme you care about. Pick a real dataset, then work through interview-style questions from easy to hard, run a timed mock interview, and track how ready you are.</p>
+      <form class="searchbox" id="sform" role="search"><input id="sq" type="search" placeholder="Try “coffee”, “nba”, “spotify”, “airbnb”…" aria-label="Search themes" value="${esc(lastSearch.q)}"><button type="submit">Search Kaggle</button></form>
+      <div class="chips">${THEMES.map(t => `<button type="button" data-theme-q="${t}">${t}</button>`).join("")}</div>
+    </div>
+    <div class="howto"><strong>How it works</strong><ol>
+      <li>Search a theme. Ready-made packs open instantly; any Kaggle dataset loads in one click.</li>
+      <li>Answer interview questions in real SQLite. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs, <strong>Check</strong> grades.</li>
+      <li>Stuck? Every question links to a short chapter of the field guide.</li>
+      <li>Take a 25-minute mock interview and watch your readiness score climb.</li></ol></div>
+  </div></section>
+  <section class="wrap section" id="libsec">
+    <div class="sec-head"><h2 id="libtitle">Ready-to-practise packs</h2><span class="sub">Real Kaggle datasets with hand-written, verified interview questions</span></div>
+    <div class="grid-cards" id="libgrid"></div>
+  </section>
+  <section class="wrap section" id="kagsec" ${lastSearch.kag ? "" : "hidden"}>
+    <div class="sec-head"><h2>From Kaggle</h2><span class="sub" id="kagnote"></span></div>
+    <div class="kag" id="kaglist"></div>
+  </section>
+  <section class="wrap section">
+    <div class="sec-head"><h2>Bring your own CSV</h2><span class="sub">Downloaded something from Kaggle by hand? Drop it here.</span></div>
+    <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" multiple hidden><strong>Drop CSV files here</strong> or click to choose. Everything stays in your browser; questions are generated from the columns.</label>
+    <div class="status" id="dropstatus"></div>
+    ${recent.length ? `<div class="sec-head" style="margin-top:18px"><h2 style="font-size:20px">Your loaded datasets</h2></div><div class="grid-cards">${recent.map(packCard).join("")}</div>` : ""}
+  </section>`;
+  renderLib(lastSearch.q);
+  if (lastSearch.kag) renderKag(lastSearch.kag);
+  $("sform").onsubmit = e => { e.preventDefault(); doSearch($("sq").value.trim()); };
+  $("view").querySelectorAll("[data-theme-q]").forEach(b => b.onclick = () => { $("sq").value = b.dataset.themeQ; doSearch(b.dataset.themeQ); });
+  $("view").addEventListener("click", onPackClick);
+  wireDrop();
+}
+function packCard(p) {
+  const lv = LEVELS.map(l => [l, p.questions.filter(q => q.level === l).length]).filter(x => x[1]);
+  const solved = p.questions.filter(q => S.q[q.id] && S.q[q.id].solved && !S.q[q.id].revealed).length;
+  return `<article class="card"><h3>${esc(p.name)}</h3>
+    <div class="meta">${esc(p.theme || "Your dataset")}${p.kaggle ? ` · <a href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle ↗</a>` : ""}</div>
+    <p style="font-size:14.5px;margin:0">${esc(p.blurb || "")}</p>
+    <div class="meta">${p.tables.map(t => `<code>${esc(t.name)}</code>`).join(" ")}</div>
+    <div class="levelbar">${lv.map(([l, n]) => `<span class="lv-${l}">${n} ${l}</span>`).join("")}</div>
+    <div class="row"><button class="btn primary small" data-open="${esc(p.id)}">${solved ? `Continue · ${solved}/${p.questions.length} solved` : "Start practising"}</button>${p.builtin ? "" : `<button class="btn ghost small" data-forget="${esc(p.id)}">Remove</button>`}</div></article>`;
+}
+function scorePack(p, q) {
+  if (!q) return 1;
+  const hay = (p.name + " " + p.theme + " " + p.keywords + " " + p.blurb).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).reduce((s, w) => s + (hay.includes(w) ? 2 : hay.includes(w.slice(0, 4)) ? 1 : 0), 0);
+}
+function renderLib(q) {
+  const ranked = builtins.map(p => [scorePack(p, q), p]).sort((a, b) => b[0] - a[0]);
+  const hits = ranked.filter(x => x[0] > 0).map(x => x[1]);
+  const show = q && hits.length ? hits : builtins;
+  $("libtitle").textContent = q && hits.length ? `Packs matching “${q}”` : "Ready-to-practise packs";
+  $("libgrid").innerHTML = show.map(packCard).join("");
+}
+async function doSearch(q) {
+  lastSearch.q = q; renderLib(q);
+  if (!q) return;
+  $("kagsec").hidden = false; $("kaglist").innerHTML = `<div class="status">Searching Kaggle for “${esc(q)}”…</div>`; $("kagnote").textContent = "";
+  const r = await kaggleSearch(q);
+  lastSearch.kag = Object.assign({ q }, r);
+  renderKag(lastSearch.kag);
+}
+function renderKag(r) {
+  $("kagnote").innerHTML = r.live ? `Live results, most-voted first · <a href="${KAGGLE}/datasets?search=${encodeURIComponent(r.q)}&fileType=csv" target="_blank" rel="noopener">see all on Kaggle ↗</a>` : `Kaggle didn't answer (${esc(r.error)}). Showing matches from a saved index of ~800 popular Kaggle datasets.`;
+  if (!r.items.length) { $("kaglist").innerHTML = `<div class="empty">No CSV datasets found for “${esc(r.q)}”. Try a broader word, or <a href="${KAGGLE}/datasets?search=${encodeURIComponent(r.q)}" target="_blank" rel="noopener">search on Kaggle ↗</a>.</div>`; return; }
+  $("kaglist").innerHTML = r.items.map(d => `<div class="kag-item">
+    <div><h4>${esc(d.title)}</h4><div class="meta">${esc(d.sub)}</div>
+    <div class="meta"><a href="${KAGGLE}/datasets/${esc(d.ref)}" target="_blank" rel="noopener">${esc(d.ref)} ↗</a> · ${fmtBytes(d.bytes)} zipped · ${esc((d.votes || 0).toLocaleString())} votes${d.lic ? " · " + esc(d.lic) : ""}</div></div>
+    <div><button class="btn primary small" data-kag="${esc(d.ref)}" data-title="${esc(d.title)}">Load &amp; practise</button></div>
+    <div class="status" data-kstat="${esc(d.ref)}" hidden></div></div>`).join("");
+}
+async function onPackClick(e) {
+  const o = e.target.closest("[data-open]"); if (o) { await openAndGo(packById(o.dataset.open)); return; }
+  const f = e.target.closest("[data-forget]"); if (f) { delete S.custom[f.dataset.forget]; try { localStorage.removeItem("qr-csv-" + f.dataset.forget); } catch (_) {} save(); renderFind(); return; }
+  const k = e.target.closest("[data-kag]"); if (k) await loadFromKaggle(k.dataset.kag, k.dataset.title, k);
+}
+async function openAndGo(pack) {
+  try { await openPack(pack); go("practice"); } catch (err) { setBusy(null); alertBox(err.message); }
+}
+function alertBox(msg) { const s = $("dropstatus") || $("view"); s.innerHTML = `<div class="err">${esc(msg)}</div>`; s.scrollIntoView({ block: "nearest" }); }
+async function loadFromKaggle(ref, title, btn) {
+  const st = document.querySelector(`[data-kstat="${CSS.escape(ref)}"]`);
+  const say = (m, bad) => { st.hidden = false; st.className = "status" + (bad ? " err" : ""); st.innerHTML = m; };
+  btn.disabled = true;
+  try {
+    say("Listing files…");
+    const got = await fetchKaggleTables(ref, null, m => say(esc(m)));
+    say("Building the database and writing questions…");
+    await createCustomPack({ name: title, kaggle: ref, files: got.files, theme: "Kaggle dataset", blurb: `Loaded live from Kaggle (${ref}).${got.skipped ? ` ${got.skipped} more CSV file(s) were skipped to keep it browser-sized.` : ""}` }, got.tables);
+    go("practice");
+  } catch (err) {
+    say(`${esc(err.message || err)} You can <a href="${KAGGLE}/datasets/${esc(ref)}" target="_blank" rel="noopener">download it from Kaggle ↗</a> and drop the CSV below instead.`, true);
+  } finally { btn.disabled = false; }
+}
+async function createCustomPack(meta, tables) {
+  await sqlReady;
+  const id = (meta.kaggle ? "k-" + meta.kaggle : "u-" + tables.map(t => t.name).join("-")).replace(/[^a-z0-9-]/gi, "-").toLowerCase().slice(0, 60);
+  const tmp = new SQL.Database();
+  const metas = tables.map(t => loadTable(tmp, t.name, t.csv, t.note, 60000));
+  const questions = generateQuestions(tmp, metas, id);
+  tmp.close();
+  const pack = Object.assign({ id, questions, tables: metas.map(m => ({ name: m.name, note: (tables.find(t => t.name === m.name).note || "") + (m.truncated ? ` Only the first 60,000 of ${m.truncated.toLocaleString()} rows were loaded.` : "") })) }, meta);
+  S.custom[id] = pack;
+  pack.savedLocally = saveCsv(id, tables.map(t => ({ name: t.name, note: t.note, csv: t.csv })));
+  save();
+  await openPack(pack, tables);
+  return pack;
+}
+function wireDrop() {
+  const drop = $("drop"), input = $("file");
+  const handle = async files => {
+    const list = [...files].filter(f => /\.csv$/i.test(f.name) || f.type === "text/csv");
+    if (!list.length) return alertBox("Those don't look like CSV files.");
+    $("dropstatus").textContent = "Reading files…";
+    try {
+      const used = new Set();
+      const tables = await Promise.all(list.map(async f => ({ name: tableNameFor(f.name, used), note: `Uploaded from ${f.name}.`, csv: decodeText(await f.arrayBuffer()) })));
+      await createCustomPack({ name: list.map(f => f.name.replace(/\.csv$/i, "")).join(" + "), theme: "Your upload", blurb: `Your own data: ${list.map(f => f.name).join(", ")}.` }, tables);
+      go("practice");
+    } catch (err) { alertBox(err.message || String(err)); }
+  };
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); handle(e.dataTransfer.files); });
+  input.addEventListener("change", () => handle(input.files));
+}
+
+/* ---------- Shared question workspace (practice + mock) ---------- */
+function schemaPanel() {
+  return `<div class="panel"><div class="side-head"><h3>Tables</h3><p class="sub" style="margin:2px 0 6px;font-size:13px">Click a column to insert it.</p></div>
+    ${active.meta.map((t, i) => `<details class="tbl" ${i < 2 ? "open" : ""}><summary><span class="name">${esc(t.name)}</span><span class="rows">${t.rows.toLocaleString()} rows</span></summary>
+      ${t.note || (active.pack.tables.find(x => x.name === t.name) || {}).note ? `<p class="note">${esc((active.pack.tables.find(x => x.name === t.name) || {}).note || t.note)}</p>` : ""}
+      <ul class="collist">${t.cols.map(c => `<li><button type="button" data-ins="${esc(c.name)}"><span>${esc(c.name)}</span><span class="t">${c.type}</span></button></li>`).join("")}</ul>
+      <div class="tbl-actions"><button class="btn small" type="button" data-preview="${esc(t.name)}">Preview rows</button></div></details>`).join("")}
+    <div class="tbl" style="padding:10px 14px 12px"><button class="btn ghost small" type="button" id="resetdb" style="padding-left:0">Reload original data</button></div></div>`;
+}
+function wireSchema(root) {
+  root.addEventListener("click", e => {
+    const ins = e.target.closest("[data-ins]"); if (ins) return insert(ins.dataset.ins);
+    const pv = e.target.closest("[data-preview]");
+    if (pv) { const r = execOn(db, `SELECT * FROM ${pv.dataset.preview} LIMIT 20`); renderResult(r.res, `Preview: ${pv.dataset.preview}`); lastResult = null; $("results").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    if (e.target.id === "resetdb") { openPack(active.pack, active.tablesCsv).then(() => renderResult(null, "Reloaded", "The original data was reloaded.")); }
+    const tg = e.target.closest("[data-chap]"); if (tg) openDrawer(tg.dataset.chap);
+  });
+}
+function insert(text) { const ta = $("sql"); if (!ta) return; ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, "end"); ta.focus(); ta.dispatchEvent(new Event("input")); }
+function renderResult(res, label, emptyMsg) {
+  const box = $("results"); if (!box) return;
+  if (!res) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3></div><div class="empty">${esc(emptyMsg || "The statement ran but didn't return a table. End with a SELECT to see output.")}</div>`; return; }
+  if (!res.values.length) { box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3><span class="meta">0 rows</span></div><div class="empty">The query ran and matched no rows (columns: ${res.columns.map(esc).join(", ")}).</div>`; return; }
+  const shown = res.values.slice(0, 300);
+  box.innerHTML = `<div class="results-head"><h3>${esc(label)}</h3><span class="meta">${plural(res.values.length, "row")} × ${plural(res.columns.length, "column")}${res.values.length > 300 ? " · first 300 shown" : ""}</span></div>
+    <div class="scroll"><table class="grid"><thead><tr>${res.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${shown.map(r => `<tr>${r.map(v => v === null ? `<td class="null">NULL</td>` : typeof v === "number" ? `<td class="num">${esc(Number.isInteger(v) ? v : +v.toFixed(4))}</td>` : `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function renderError(msg) { $("results").innerHTML = `<div class="results-head"><h3>Error</h3></div><div class="err">${esc(msg)}</div>`; }
+function verdict(kind, badge, msg, extra) { $("verdict").innerHTML = `<div class="verdict ${kind}"><span class="badge">${badge}</span><span>${esc(msg)}</span>${extra || ""}</div>`; }
+function conceptTags(q) { return q.concepts.map(c => chapter(c)).filter(Boolean).map(c => `<button type="button" class="tag" data-chap="${c.id}" title="Open the field guide">${esc(c.title)}</button>`).join(""); }
+function questionHTML(q, idx, total, ctx) {
+  const st = ctx.state(q);
+  const draft = ctx.draft(q) ?? `-- ${q.title}\nSELECT `;
+  return `<div class="q-head"><span class="tag lv-${q.level}">${q.level}</span><span class="meta">Question ${idx + 1} of ${total}</span>${conceptTags(q)}<h2 class="q-title">${esc(q.title)}</h2></div>
+    <div class="prompt">${q.prompt}</div>
+    <div class="cols">Return these columns, in order: ${q.columns.map(c => `<code>${esc(c)}</code>`).join(" ")}</div>
+    ${st.hint ? `<div class="callout"><strong>Hint.</strong> ${esc(q.hint)}</div>` : ""}
+    <div class="editor"><div class="editor-bar"><span>query.sql · SQLite</span><span>Ctrl+Enter runs</span></div><textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SQL query">${esc(draft)}</textarea></div>
+    <div class="actions">
+      <button class="btn" id="run" type="button">Run</button>
+      <button class="btn primary" id="check" type="button">${ctx.mode === "mock" ? "Submit answer" : "Check answer"}</button>
+      <button class="btn ghost" id="hint" type="button" ${st.hint ? "disabled" : ""}>${st.hint ? "Hint shown" : ctx.mode === "mock" ? "Hint (costs points)" : "Show hint"}</button>
+      <span class="spacer"></span>
+      ${ctx.mode === "mock" ? "" : `<button class="btn ghost" id="reveal" type="button" ${st.attempts ? "" : "disabled title=\"Check an answer at least once first\""}>${st.revealed ? "Solution shown" : "Show solution"}</button>`}
+      <button class="btn" id="next" type="button">${ctx.nextLabel}</button>
+    </div>
+    <div id="verdict"></div><div id="learn"></div><div id="solution"></div>`;
+}
+function wireQuestion(q, ctx) {
+  const ta = $("sql");
+  ta.addEventListener("input", () => ctx.setDraft(q, ta.value));
+  ta.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); run(); }
+    else if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); insert("  "); }
+  });
+  const run = () => { const out = execOn(db, ta.value); if (out.error) { lastResult = null; return renderError(out.error); } lastResult = { q: q.id, res: out.res }; renderResult(out.res, "Your output"); };
+  $("run").onclick = run;
+  $("check").onclick = () => {
+    const st = ctx.state(q); st.attempts++; st.concepts = q.concepts; st.final = ta.value;
+    const out = execOn(db, ta.value);
+    let g;
+    if (out.error) { renderError(out.error); g = { ok: false, msg: "The query has an error, shown below." }; }
+    else { lastResult = { q: q.id, res: out.res }; renderResult(out.res, "Your output"); g = grade(q, out.res); }
+    if (g.ok) { st.solved = true; st.solvedAt = Date.now(); verdict("ok", "Correct", st.revealed ? "Matches the answer key (after the solution was shown)." : `Matches the answer key${st.attempts > 1 ? ` on attempt ${st.attempts}` : ""}.`); showFollow(q); }
+    else { verdict("bad", "Not yet", g.msg); showLearn(q); }
+    ctx.after(q, g.ok);
+    const rv = $("reveal"); if (rv) { rv.disabled = false; rv.removeAttribute("title"); }
+  };
+  $("hint").onclick = () => { ctx.state(q).hint = true; ctx.after(q); const pos = ta.selectionStart; ctx.rerender(); const t2 = $("sql"); t2.focus(); t2.setSelectionRange(pos, pos); };
+  if ($("reveal")) $("reveal").onclick = () => { ctx.state(q).revealed = true; ctx.after(q); $("reveal").textContent = "Solution shown"; showSolution(q); };
+  $("next").onclick = ctx.next;
+  const st = ctx.state(q);
+  if (st.solved) { verdict("ok", "Correct", "You've solved this one."); showFollow(q); }
+  if (st.revealed && ctx.mode !== "mock") showSolution(q);
+  if (lastResult && lastResult.q === q.id) renderResult(lastResult.res, "Your output");
+  else $("results").innerHTML = `<div class="results-head"><h3>Results</h3><span class="meta">Nothing run yet</span></div><div class="empty">Run a query to see its output. Use <strong>Preview rows</strong> in the Tables panel to look at the data first.</div>`;
+}
+function showLearn(q) {
+  const chs = q.concepts.map(chapter).filter(Boolean);
+  $("learn").innerHTML = `<div class="callout learn"><strong>Brush up, then try again:</strong> ${chs.map(c => `<button type="button" class="tag" data-chap="${c.id}">${esc(c.title)}</button>`).join(" ")}</div>`;
+}
+function showFollow(q) { $("learn").innerHTML = q.followUp ? `<div class="callout learn"><strong>Interviewer follow-up:</strong> ${esc(q.followUp)} <span class="meta">Practise answering out loud.</span></div>` : ""; }
+function showSolution(q) {
+  $("solution").innerHTML = `<div style="display:grid;gap:8px"><div class="meta">Answer key</div><pre class="code">${esc(q.solution)}</pre><div><button class="btn small" type="button" id="runkey">Run answer key</button></div></div>`;
+  $("runkey").onclick = () => { lastResult = null; renderResult(expected[q.id], "Answer key output"); };
+}
+
+/* ---------- Practice ---------- */
+function qState(id) { const s = S.q[id]; if (!s || !s.attempts) return "none"; if (s.solved && !s.revealed) return "solved"; if (s.revealed) return "revealed"; return "tried"; }
+async function renderPractice() {
+  if (!active) {
+    const p = S.packId && packById(S.packId);
+    if (p) { try { await openPack(p); } catch (err) { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message)}</div><p style="margin-top:12px"><a class="btn" href="#find">Choose another dataset</a></p></div>`; return; } }
+    else { $("view").innerHTML = `<div class="wrap section"><div class="sec-head"><h2>Pick a dataset to practise on</h2></div><div class="grid-cards">${builtins.map(packCard).join("")}</div></div>`; $("view").addEventListener("click", onPackClick); return; }
+  }
+  const p = active.pack;
+  if (!p.questions.length) { $("view").innerHTML = `<div class="wrap section"><div class="empty">This dataset didn't have columns the question generator could use. You can still write free queries against it from the editor after picking another pack.</div></div>`; return; }
+  const sorted = p.questions.slice().sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
+  let i = Math.min(S.cur[p.id] || 0, sorted.length - 1);
+  const q = sorted[i];
+  $("view").innerHTML = `<div class="wrap ws"><main>
+    <div class="panel"><div class="pack-head"><h2>${esc(p.name)}</h2>
+      ${p.kaggle ? `<a class="meta" href="${KAGGLE}/datasets/${esc(p.kaggle)}" target="_blank" rel="noopener">Kaggle: ${esc(p.kaggle)} ↗</a>` : ""}${p.license ? `<span class="meta">${esc(p.license)}</span>` : ""}
+      <a class="btn small" href="#find">Change dataset</a><a class="btn small primary" href="#mock">Mock interview</a></div>
+      <div class="qrail" id="rail">${sorted.map((x, j) => `<button type="button" data-i="${j}" data-state="${qState(x.id)}" aria-current="${j === i}" title="${esc(x.title)}"><span class="dot"></span>${x.level[0]}${j + 1}</button>`).join("")}</div>
+      ${p.questions.some(x => x.generated) ? `<p class="meta" style="padding:0 16px 12px;margin:0">Questions for this dataset were generated from its columns and checked against the data.</p>` : ""}</div>
+    <section class="panel q" id="qpanel"></section>
+    <section class="panel results" id="results" aria-live="polite"></section>
+  </main><aside class="side" id="side">${schemaPanel()}</aside></div>`;
+  const ctx = {
+    mode: "practice", state: x => qs(x.id), draft: x => S.drafts[x.id], setDraft: (x, v) => { S.drafts[x.id] = v; save(); },
+    after: () => { save(); paintRail(); }, rerender: () => draw(), nextLabel: i < sorted.length - 1 ? "Next question →" : "See readiness →",
+    next: () => { if (i < sorted.length - 1) { S.cur[p.id] = i + 1; save(); lastResult = null; renderPractice(); } else go("ready"); }
+  };
+  const paintRail = () => $("rail").querySelectorAll("button").forEach((b, j) => b.dataset.state = qState(sorted[j].id));
+  const draw = () => { $("qpanel").innerHTML = questionHTML(q, i, sorted.length, ctx); wireQuestion(q, ctx); };
+  draw();
+  $("rail").onclick = e => { const b = e.target.closest("button"); if (b) { S.cur[p.id] = +b.dataset.i; save(); lastResult = null; renderPractice(); } };
+  wireSchema($("view"));
+}
+
+/* ---------- Mock interview ---------- */
+let mock = null, tick = null;
+const MOCK_MIN = 25, WEIGHT = { Easy: 20, Medium: 35, Hard: 45 };
+function pickMock(p) {
+  const pick = l => { const xs = p.questions.filter(q => q.level === l); return xs[Math.floor(Math.random() * xs.length)]; };
+  return LEVELS.map(pick).filter(Boolean);
+}
+async function renderMock() {
+  if (mock && mock.done) return renderMockResult();
+  if (mock && mock.running) return drawMockQuestion();
+  const cur = active ? active.pack : (S.packId && packById(S.packId));
+  $("view").innerHTML = `<div class="wrap section" style="max-width:860px">
+    <div class="sec-head"><h2 style="font-size:clamp(30px,4vw,42px)">Mock interview</h2></div>
+    <p style="font-size:17px;max-width:62ch">Three questions, easy to hard, on one dataset. <strong>${MOCK_MIN} minutes.</strong> No solutions until the end, hints cost points, and you're scored like a real screen: correctness first, then how cleanly you got there.</p>
+    <div class="panel" style="padding:16px;display:grid;gap:12px;margin-top:10px">
+      <label for="mockpack"><strong>Dataset</strong></label>
+      <select id="mockpack" style="padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:16px">${allPacks().filter(p => p.questions.length >= 2).map(p => `<option value="${esc(p.id)}" ${cur && cur.id === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+      <div class="callout learn"><strong>Interviewer tip:</strong> talk before you type. Restate the question, ask about the grain and NULLs, then build the query in layers. Read <a href="#guide-playbook">the interview playbook</a> first if it's your first mock.</div>
+      <div><button class="btn primary" id="startmock" type="button">Start the ${MOCK_MIN}-minute interview</button></div>
+    </div>
+    ${S.mocks.length ? `<div class="sec-head" style="margin-top:24px"><h2 style="font-size:22px">Past interviews</h2></div>${mockHistory()}` : ""}
+  </div>`;
+  $("startmock").onclick = async () => {
+    const p = packById($("mockpack").value);
+    try { if (!active || active.pack.id !== p.id) await openPack(p); } catch (err) { return alertBox(err.message); }
+    mock = { packId: p.id, qs: pickMock(p).map(q => q.id), i: 0, st: {}, drafts: {}, start: Date.now(), end: Date.now() + MOCK_MIN * 60000, running: true };
+    lastResult = null; drawMockQuestion();
+  };
+}
+function mockHistory() {
+  return `<div class="scroll" style="max-height:none"><table class="grid"><thead><tr><th>Date</th><th>Dataset</th><th>Score</th><th>Verdict</th><th>Time</th></tr></thead><tbody>${S.mocks.slice().reverse().map(m => `<tr><td>${esc(new Date(m.date).toLocaleDateString())}</td><td>${esc(m.pack)}</td><td class="num">${m.score}</td><td>${esc(m.verdict)}</td><td class="num">${Math.round(m.secs / 60)} min</td></tr>`).join("")}</tbody></table></div>`;
+}
+function mockQ(id) { return active.pack.questions.find(q => q.id === id); }
+function drawMockQuestion() {
+  if (!active || active.pack.id !== mock.packId) { const p = packById(mock.packId); return openPack(p).then(drawMockQuestion); }
+  const q = mockQ(mock.qs[mock.i]);
+  $("view").innerHTML = `<div class="wrap ws"><main>
+    <div class="panel mockbar"><span class="timer" id="timer"></span><span class="meta">${esc(active.pack.name)}</span><span class="spacer"></span>
+      <div class="qrail" style="padding:0">${mock.qs.map((id, j) => { const s = mock.st[id] || {}; return `<button type="button" data-mi="${j}" aria-current="${j === mock.i}" data-state="${s.solved ? "solved" : s.attempts ? "tried" : "none"}"><span class="dot"></span>${mockQ(id).level}</button>`; }).join("")}</div>
+      <button class="btn" id="finish" type="button">Finish interview</button></div>
+    <section class="panel q" id="qpanel"></section>
+    <section class="panel results" id="results" aria-live="polite"></section>
+  </main><aside class="side">${schemaPanel()}</aside></div>`;
+  const ctx = {
+    mode: "mock", state: x => mock.st[x.id] || (mock.st[x.id] = { attempts: 0, hint: false, solved: false, concepts: x.concepts }), draft: x => mock.drafts[x.id], setDraft: (x, v) => { mock.drafts[x.id] = v; },
+    after: (x, ok) => { if (ok) { const g = qs(x.id); g.attempts = Math.max(g.attempts, 1); g.solved = true; g.concepts = x.concepts; save(); } },
+    rerender: () => drawMockQuestion(), nextLabel: mock.i < mock.qs.length - 1 ? "Next question →" : "Finish interview",
+    next: () => { if (mock.i < mock.qs.length - 1) { mock.i++; lastResult = null; drawMockQuestion(); } else finishMock(); }
+  };
+  $("qpanel").innerHTML = questionHTML(q, mock.i, mock.qs.length, ctx);
+  wireQuestion(q, ctx);
+  $("view").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => { mock.i = +b.dataset.mi; lastResult = null; drawMockQuestion(); });
+  $("finish").onclick = finishMock;
+  wireSchema($("view"));
+  clearInterval(tick); tick = setInterval(paintTimer, 500); paintTimer();
+}
+function paintTimer() {
+  if (!mock || !mock.running) return clearInterval(tick);
+  const left = Math.max(0, mock.end - Date.now()), t = $("timer");
+  if (t) { t.textContent = `${String(Math.floor(left / 60000)).padStart(2, "0")}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")}`; t.classList.toggle("low", left < 5 * 60000); }
+  if (!left) finishMock();
+}
+function scoreMock(m) {
+  let got = 0, max = 0;
+  const rows = m.qs.map(id => {
+    const q = active.pack.questions.find(x => x.id === id) || packById(m.packId).questions.find(x => x.id === id), s = m.st[id] || { attempts: 0 }, w = WEIGHT[q.level];
+    max += w; let f = 0;
+    if (s.solved) { f = Math.max(0.5, 1 - 0.1 * Math.max(0, s.attempts - 2)); if (s.hint) f *= 0.7; }
+    got += w * f; return { q, s, pts: Math.round(w * f), w };
+  });
+  const score = Math.round(100 * got / (max || 1));
+  const word = score >= 85 ? "Strong hire" : score >= 65 ? "Hire" : score >= 40 ? "Lean no hire" : "Not yet";
+  return { rows, score, word };
+}
+function finishMock() {
+  if (!mock || !mock.running) return;
+  mock.running = false; mock.done = true; clearInterval(tick);
+  mock.secs = Math.round((Math.min(Date.now(), mock.end) - mock.start) / 1000);
+  const r = scoreMock(mock);
+  S.mocks.push({ date: Date.now(), pack: active.pack.name, score: r.score, verdict: r.word, secs: mock.secs, concepts: [].concat(...mock.qs.map(id => (mock.st[id] && mock.st[id].solved ? mockQ(id).concepts : []))) });
+  save(); renderMockResult();
+}
+function renderMockResult() {
+  const r = scoreMock(mock);
+  $("view").innerHTML = `<div class="wrap section" style="max-width:980px;display:grid;gap:16px">
+    <div class="panel" style="padding:20px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end">
+      <div><div class="meta">Interview score</div><div class="score-big">${r.score}<span style="font-size:.4em;color:var(--muted)">/100</span></div></div>
+      <div><div class="verdict-word">${esc(r.word)}</div><div class="meta">${esc(active.pack.name)} · ${Math.floor(mock.secs / 60)} min ${mock.secs % 60} s</div></div>
+      <span class="spacer"></span><button class="btn primary" id="again" type="button">Take another mock</button><a class="btn" href="#ready">See readiness</a></div>
+    <div class="scroll" style="max-height:none"><table class="grid"><thead><tr><th>Question</th><th>Level</th><th>Result</th><th>Tries</th><th>Hint</th><th>Points</th></tr></thead><tbody>
+      ${r.rows.map(x => `<tr><td>${esc(x.q.title)}</td><td>${x.q.level}</td><td>${x.s.solved ? "Solved" : x.s.attempts ? "Not solved" : "Skipped"}</td><td class="num">${x.s.attempts || 0}</td><td>${x.s.hint ? "Yes" : "No"}</td><td class="num">${x.pts} / ${x.w}</td></tr>`).join("")}</tbody></table></div>
+    <h2 style="font-size:24px;margin-top:8px">Interviewer debrief</h2>
+    ${r.rows.map(x => `<div class="panel" style="padding:16px;display:grid;gap:8px"><h3 style="font-size:19px">${esc(x.q.title)} <span class="tag lv-${x.q.level}">${x.q.level}</span></h3>
+      <div class="meta">Concepts: ${x.q.concepts.map(c => `<a href="#guide-${c}">${esc(chapter(c).title)}</a>`).join(", ")}</div>
+      ${x.s.final ? `<div class="meta">Your last submission</div><pre class="code">${esc(x.s.final)}</pre>` : ""}
+      <div class="meta">Answer key</div><pre class="code">${esc(x.q.solution)}</pre>
+      ${x.q.followUp ? `<div class="callout learn"><strong>Follow-up they'd ask:</strong> ${esc(x.q.followUp)}</div>` : ""}</div>`).join("")}
+  </div>`;
+  $("again").onclick = () => { mock = null; renderMock(); };
+}
+
+/* ---------- Field guide ---------- */
+function practiceFor(cid) {
+  return builtins.flatMap(p => p.questions.filter(q => q.concepts.includes(cid)).map(q => ({ p, q }))).sort((a, b) => LEVELS.indexOf(a.q.level) - LEVELS.indexOf(b.q.level));
+}
+function chapterHTML(c, inDrawer) {
+  const tries = practiceFor(c.id).slice(0, 6);
+  return `<article class="chapter">
+    <div class="meta">Chapter ${c.n} of ${GUIDE.length - 1}</div>
+    <h2>${esc(c.title)}</h2><p class="gist">${esc(c.gist)}</p>
+    <div class="body">${c.body}</div>
+    <div><div class="meta" style="margin-bottom:4px">Example</div><pre class="code">${esc(c.example)}</pre></div>
+    <div class="box trap"><h4>Interview trap</h4>${esc(c.trap)}</div>
+    <div class="box say"><h4>Say it out loud</h4>${esc(c.say)}</div>
+    <div class="actions"><button class="btn ${S.reads[c.id] ? "" : "primary"}" type="button" data-read="${c.id}">${S.reads[c.id] ? "Read ✓" : "Mark as read"}</button>${inDrawer ? `<button class="btn" type="button" data-close>Back to the question</button>` : ""}</div>
+    ${tries.length && !inDrawer ? `<div><h3 style="font-size:20px;margin:8px 0">Practise it</h3><div class="kag">${tries.map(({ p, q }) => `<div class="kag-item"><div><h4>${esc(q.title)}</h4><div class="meta">${esc(p.name)} · <span class="lv-${q.level}" style="padding:0 6px;border-radius:4px">${q.level}</span> · ${qState(q.id) === "solved" ? "Solved" : "Not solved yet"}</div></div><button class="btn small" data-tryq="${esc(p.id)}|${esc(q.id)}">Try it</button></div>`).join("")}</div></div>` : ""}
+  </article>`;
+}
+function wireChapter(root) {
+  root.addEventListener("click", async e => {
+    const r = e.target.closest("[data-read]"); if (r) { S.reads[r.dataset.read] = true; save(); r.textContent = "Read ✓"; r.classList.remove("primary"); const t = document.querySelector(`.toc a[data-c="${r.dataset.read}"] .read`); if (t) t.textContent = "✓"; }
+    const t = e.target.closest("[data-tryq]"); if (t) { const [pid, qid] = t.dataset.tryq.split("|"); const p = packById(pid); const sorted = p.questions.slice().sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level)); S.cur[pid] = sorted.findIndex(q => q.id === qid); save(); lastResult = null; await openAndGo(p); }
+    if (e.target.closest("[data-close]")) closeDrawer();
+  });
+}
+function renderGuide(id) {
+  const c = chapter(id) || GUIDE[0];
+  $("view").innerHTML = `<div class="wrap guide"><nav class="toc" aria-label="Chapters">${GUIDE.map(g => `<a href="#guide-${g.id}" data-c="${g.id}" aria-current="${g.id === c.id}"><span class="n">${g.n}</span>${esc(g.title)}<span class="read">${S.reads[g.id] ? "✓" : ""}</span></a>`).join("")}</nav>
+    <div>${chapterHTML(c)}<div class="actions" style="margin-top:20px">${GUIDE.indexOf(c) > 0 ? `<a class="btn" href="#guide-${GUIDE[GUIDE.indexOf(c) - 1].id}">← ${esc(GUIDE[GUIDE.indexOf(c) - 1].title)}</a>` : ""}<span class="spacer"></span>${GUIDE.indexOf(c) < GUIDE.length - 1 ? `<a class="btn primary" href="#guide-${GUIDE[GUIDE.indexOf(c) + 1].id}">${esc(GUIDE[GUIDE.indexOf(c) + 1].title)} →</a>` : ""}</div></div></div>`;
+  wireChapter($("view"));
+}
+function openDrawer(id) {
+  const c = chapter(id); if (!c) return;
+  closeDrawer();
+  const d = document.createElement("div"); d.className = "drawer"; d.id = "drawer";
+  d.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(c.title)}">${chapterHTML(c, true)}</div>`;
+  d.addEventListener("click", e => { if (e.target === d) closeDrawer(); });
+  document.body.appendChild(d); wireChapter(d);
+  d.querySelector("[data-read]").focus();
+}
+function closeDrawer() { const d = $("drawer"); if (d) d.remove(); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+/* ---------- Readiness ---------- */
+const PRIORITY = ["group", "join", "where", "agg", "having", "null", "case", "window", "cte", "subquery", "order", "distinct", "dates", "strings", "select"];
+function conceptStatus() {
+  const m = {}; CONCEPTS.forEach(c => (m[c.id] = { solved: 0, tried: 0 }));
+  for (const s of Object.values(S.q)) for (const c of s.concepts || []) { if (!m[c]) continue; if (s.solved && !s.revealed) m[c].solved++; else if (s.attempts) m[c].tried++; }
+  return m;
+}
+function readiness() {
+  const m = conceptStatus();
+  const conceptPts = CONCEPTS.reduce((s, c) => s + (m[c.id].solved >= 2 ? 1 : m[c.id].solved === 1 ? 0.5 : m[c.id].tried ? 0.15 : 0), 0) / CONCEPTS.length;
+  const recent = S.mocks.slice(-3), mockPts = recent.length ? recent.reduce((s, x) => s + x.score, 0) / recent.length / 100 : 0;
+  return { m, score: Math.round(100 * (0.6 * conceptPts + 0.4 * mockPts)), conceptPts, mockPts, recent };
+}
+function renderReady() {
+  const r = readiness();
+  const label = r.score >= 80 ? "Interview-ready" : r.score >= 55 ? "Almost there" : r.score >= 25 ? "Building up" : "Just starting";
+  const weak = PRIORITY.find(id => r.m[id].solved < 2) || null;
+  const nextQ = weak ? practiceFor(weak).find(x => qState(x.q.id) !== "solved") : null;
+  const solvedAll = Object.values(S.q).filter(s => s.solved && !s.revealed).length;
+  $("view").innerHTML = `<div class="wrap section" style="display:grid;gap:18px">
+    <div class="sec-head"><h2 style="font-size:clamp(30px,4vw,42px)">How ready are you?</h2><span class="sub">Saved in this browser only</span></div>
+    <div class="ready-top">
+      <div class="panel gauge"><div class="meta">Readiness score</div><div class="score-big">${r.score}<span style="font-size:.4em;color:var(--muted)">/100</span></div><div class="verdict-word">${label}</div>
+        <div class="meter" aria-hidden="true"><i style="width:${r.score}%"></i></div>
+        <div class="meta">60% concept mastery (${Math.round(r.conceptPts * 100)}%) + 40% average of your last 3 mock interviews (${r.recent.length ? Math.round(r.mockPts * 100) : "none yet"}).</div>
+        <div class="meta">${plural(solvedAll, "question")} solved without the answer key · ${plural(S.mocks.length, "mock interview")} taken</div></div>
+      <div class="panel" style="padding:18px;display:grid;gap:10px;align-content:start"><h3 style="font-size:22px">Your next step</h3>
+        ${weak ? `<p style="margin:0">Your weakest high-priority topic is <strong>${esc(chapter(weak).title)}</strong>. Interviewers lean on it heavily.</p>
+        <div class="actions"><a class="btn" href="#guide-${weak}">Read the chapter (2 min)</a>${nextQ ? `<button class="btn primary" data-tryq="${esc(nextQ.p.id)}|${esc(nextQ.q.id)}">Practise: ${esc(nextQ.q.title)}</button>` : ""}</div>` : `<p style="margin:0">Every concept is mastered. Keep your edge with timed mocks on datasets you haven't seen.</p>`}
+        <div class="actions"><a class="btn primary" href="#mock">Take a mock interview</a><button class="btn ghost" id="copyrep" type="button">Copy progress report</button><span class="meta" id="copied"></span></div></div>
+    </div>
+    <div class="panel"><div class="side-head"><h3>Concept map</h3><p class="sub" style="font-size:13px;margin:2px 0 0">Mastered = solved 2+ questions without the answer key. Click a topic to read it.</p></div>
+      <div class="concepts">${CONCEPTS.map(c => { const s = r.m[c.id], cls = s.solved >= 2 ? "mastered" : s.solved || s.tried ? "practicing" : "new"; return `<a class="concept ${cls}" href="#guide-${c.id}" style="text-decoration:none;color:inherit"><b>${esc(c.title)}</b><span class="st">${cls === "mastered" ? "Mastered" : cls === "practicing" ? `Practising · ${s.solved} solved` : "Not started"}</span></a>`; }).join("")}</div></div>
+    <div class="panel" style="padding:18px"><h3 style="font-size:22px;margin-bottom:8px">Interview-day checklist</h3>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Restate the question and confirm the output grain before typing.</li><li>Ask about NULLs, duplicates and ties.</li><li>Peek at the data with LIMIT 5.</li><li>Build in layers with CTEs, running each one.</li><li>Sanity-check row counts and totals out loud.</li><li>Name the dialect (SQLite here; Postgres, BigQuery or Snowflake at work) and its date functions.</li></ul></div>
+    ${S.mocks.length ? `<div><h3 style="font-size:22px;margin-bottom:8px">Mock interview history</h3>${mockHistory()}</div>` : ""}
+    <div><button class="btn ghost" id="resetall" type="button">Reset all progress</button><span id="confirm"></span></div>
+  </div>`;
+  wireChapter($("view"));
+  $("copyrep").onclick = () => {
+    const lines = [`QueryReady progress: readiness ${r.score}/100 (${label})`, `${solvedAll} questions solved, ${S.mocks.length} mock interviews`, "", ...CONCEPTS.map(c => `${c.title}: ${r.m[c.id].solved} solved`)];
+    navigator.clipboard.writeText(lines.join("\n")).then(() => ($("copied").textContent = "Copied"), () => ($("copied").textContent = "Copy blocked by the browser"));
+  };
+  $("resetall").onclick = () => {
+    $("confirm").innerHTML = ` <span class="meta">This clears every answer, mock and upload in this browser.</span> <button class="btn small" id="yes" type="button">Clear everything</button> <button class="btn ghost small" id="no" type="button">Cancel</button>`;
+    $("yes").onclick = () => { Object.keys(S.custom).forEach(id => { try { localStorage.removeItem("qr-csv-" + id); } catch (_) {} }); S = blank(); save(); active = null; mock = null; renderReady(); };
+    $("no").onclick = () => ($("confirm").innerHTML = "");
+  };
+}
+
+/* ---------- Boot ---------- */
+route();
+sqlReady.catch(err => { $("view").insertAdjacentHTML("afterbegin", `<div class="wrap section"><div class="err">The SQL engine failed to load (${esc(err.message || err)}). Check your connection and reload.</div></div>`); });
+})();
