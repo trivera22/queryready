@@ -125,7 +125,7 @@ async function kaggleSearch(q) {
   try {
     const r = await timed(`${KAGGLE}/api/v1/datasets/list?search=${encodeURIComponent(q)}&filetype=csv&sortBy=votes&maxSize=60000000`, 9000);
     const j = await r.json();
-    return { live: true, items: j.slice(0, 12).map(d => ({ ref: d.refNullable || d.ref, title: d.titleNullable || d.title, sub: d.subtitleNullable || "", bytes: d.totalBytesNullable, lic: d.licenseNameNullable || "", votes: d.voteCountNullable || 0, upd: (d.lastUpdatedNullable || "").slice(0, 10) })) };
+    return { live: true, items: j.slice(0, 12).map(d => ({ ref: d.refNullable || d.ref, title: d.titleNullable || d.title, sub: d.subtitleNullable || "", bytes: d.totalBytesNullable, lic: d.licenseNameNullable || "", votes: d.voteCount || d.voteCountNullable || 0, downloads: d.downloadCount || 0, upd: (d.lastUpdatedNullable || "").slice(0, 10) })) };
   } catch (e) {
     if (!catalog) { try { catalog = await (await fetch("catalog.json")).json(); } catch (_) { catalog = { items: [] }; } }
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -416,7 +416,7 @@ function renderKag(r) {
   if (!r.items.length) { $("kaglist").innerHTML = `<div class="empty">No CSV datasets found for “${esc(r.q)}”. Try a broader word, or <a href="${KAGGLE}/datasets?search=${encodeURIComponent(r.q)}" target="_blank" rel="noopener">search on Kaggle ↗</a>.</div>`; return; }
   $("kaglist").innerHTML = r.items.map(d => `<div class="kag-item">
     <div><h4>${esc(d.title)}</h4><div class="meta">${esc(d.sub)}</div>
-    <div class="meta"><a href="${KAGGLE}/datasets/${esc(d.ref)}" target="_blank" rel="noopener">${esc(d.ref)} ↗</a> · ${fmtBytes(d.bytes)} zipped · ${esc((d.votes || 0).toLocaleString())} votes${d.lic ? " · " + esc(d.lic) : ""}</div></div>
+    <div class="meta"><a href="${KAGGLE}/datasets/${esc(d.ref)}" target="_blank" rel="noopener">${esc(d.ref)} ↗</a> · ${fmtBytes(d.bytes)} zipped${d.votes ? ` · ${esc(d.votes.toLocaleString())} votes` : ""}${d.downloads ? ` · ${esc(d.downloads.toLocaleString())} downloads` : ""}${d.lic ? " · " + esc(d.lic) : ""}</div></div>
     <div><button class="btn primary small" data-kag="${esc(d.ref)}" data-title="${esc(d.title)}">Load &amp; practise</button></div>
     <div class="status" data-kstat="${esc(d.ref)}" hidden></div></div>`).join("");
 }
