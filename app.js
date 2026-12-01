@@ -55,7 +55,7 @@ function waves(top, bottom) {
 
 /* ---------- Saved progress (this browser only) ---------- */
 const KEY = "queryready-v1";
-const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], mock: null, custom: {}, ai: {} });
+const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mocks: [], mock: null, custom: {} });
 let S = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) S = Object.assign(blank(), s); } catch (e) {}
 let saveWarned = false;
@@ -161,7 +161,7 @@ function loadTable(dbx, name, csvText, note, maxRows) {
 }
 
 /* ---------- Packs (datasets + questions) ---------- */
-const builtins = PACKS.map(p => Object.assign({ builtin: true }, p, { questions: p.questions.concat((S.ai && S.ai[p.id]) || []) }));
+const builtins = PACKS.map(p => Object.assign({ builtin: true }, p));
 function allPacks() { return builtins.concat(Object.values(S.custom)); }
 function packById(id) { return allPacks().find(p => p.id === id); }
 
@@ -193,145 +193,6 @@ async function openPack(pack, csvTables) {
   lastResult = null;
   setBusy(null);
   return active;
-}
-
-/* ---------- AI-written questions (OpenRouter, free model) ----------
-   The site never holds an API key. Requests go to QueryReady's own proxy, a Cloudflare Worker
-   that keeps the key as a secret (its URL is in config.js). Every answer key the model writes is run against
-   the real data and dropped if it errors, returns nothing, or has an ambiguous order. The template
-   generator above is always the fallback. */
-const AI_CFG = Object.assign({ proxy: "", models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "nvidia/nemotron-3.5-super-vl:free"] }, window.QR_AI || {});
-function aiAvailable() { return !!AI_CFG.proxy; }
-async function aiChat(messages, onStep) {
-  const url = AI_CFG.proxy, headers = { "Content-Type": "application/json" };
-  let lastErr = null;
-  for (const model of AI_CFG.models) {
-    // The free model is slow (often 1 to 3 minutes). Show a running clock so it never looks stuck.
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 240000), t0 = Date.now(), name = model.split("/")[1].replace(/:free$/, "");
-    const tick = () => { if (onStep) onStep(`Asking ${name} to write questions for this data… ${Math.round((Date.now() - t0) / 1000)}s (usually 1 to 3 minutes)`); };
-    const clock = setInterval(tick, 1000);
-    try {
-      tick();
-      const r = await fetch(url, { method: "POST", headers, signal: c.signal, body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 8000, reasoning: { effort: "low", exclude: true } }) });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok || data.error) {
-        const msg = (data.error && (data.error.message || data.error)) || `HTTP ${r.status}`;
-        lastErr = new Error(r.status === 429 ? "The free AI model is busy or today's free quota is used up." : r.status === 401 ? "The AI service rejected the proxy's key." : `The AI service answered: ${String(msg).slice(0, 160)}`);
-        if (r.status === 401) break;
-        continue;
-      }
-      const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (text) return text;
-      lastErr = new Error("The AI model returned an empty answer.");
-    } catch (e) {
-      // A timeout may still have used up a request on the server, so don't spend another on the backup model.
-      if (e.name === "AbortError") throw new Error("The AI model took too long to answer.");
-      lastErr = e;
-    } finally { clearTimeout(t); clearInterval(clock); }
-  }
-  throw lastErr || new Error("The AI model could not be reached.");
-}
-function schemaForAI(dbx, metas) {
-  const clip = v => { const s = String(v); return s.length > 40 ? s.slice(0, 37) + "..." : s; };
-  return metas.map(m => {
-    const P = profile(dbx, m);
-    const cols = P.map(c => {
-      let extra = "";
-      if (c.type !== "TEXT") { const r = dbx.exec(`SELECT MIN(${c.name}), MAX(${c.name}) FROM ${m.name}`)[0].values[0]; extra = ` range ${r[0]} to ${r[1]}`; }
-      else { const ex = dbx.exec(`SELECT DISTINCT ${c.name} FROM ${m.name} WHERE ${c.name} IS NOT NULL LIMIT 4`); extra = ex.length ? ` e.g. ${ex[0].values.map(v => JSON.stringify(clip(v[0]))).join(", ")}` : ""; }
-      return `  - ${c.name} ${c.type}: ${c.distinct} distinct, ${c.nulls} NULL;${extra}`;
-    }).join("\n");
-    const sample = dbx.exec(`SELECT * FROM ${m.name} LIMIT 3`);
-    const rows = sample.length ? sample[0].values.map(r => "  " + r.map(v => v === null ? "NULL" : clip(v)).join(" | ")).join("\n") : "";
-    return `Table ${m.name} (${m.rows} rows)\n${cols}\nSample rows (${m.cols.map(c => c.name).join(" | ")}):\n${rows}`;
-  }).join("\n\n").slice(0, 12000);
-}
-function aiPrompt(schema, packName, avoid) {
-  const ids = CONCEPTS.map(c => c.id).join(", ");
-  return [
-    { role: "system", content: "You write realistic SQL interview questions for a practice website. Learners answer in SQLite. You reply with JSON only, no prose and no code fences." },
-    { role: "user", content: `Dataset: ${packName}\n\n${schema}\n\nWrite 8 interview questions about THIS dataset: 3 Easy, 3 Medium, 2 Hard. Phrase each like a hiring manager or analyst at a company that owns this data would ask it, with a short business reason. Make them specific to the columns and values above.\n\nReply with exactly this JSON shape:\n{"questions":[{"title":"max 6 words","level":"Easy|Medium|Hard","concepts":["ids from: ${ids}"],"prompt":"1 to 3 sentences. Name every output column, say exactly how to sort (including a tie-breaker) and how to round.","columns":["exact output column names in order"],"solution":"one SQLite query","hint":"one sentence that nudges without giving the answer","followUp":"a follow-up question the interviewer would ask next","ordered":true}]}\n\nRules:\n- SQLite only: strftime() for dates, ROUND(x, n), || for concatenation. No DATE_TRUNC, ILIKE, QUALIFY, FULL JOIN or ::casts.\n- Use only the tables and columns listed. Column aliases in the solution must match "columns" exactly.\n- Return at most 50 rows (aggregate or use LIMIT). Always ORDER BY with a tie-breaker when order matters; set "ordered": false when it doesn't.\n- In prompts, wrap column and table names in backticks.\n- Easy: SELECT, WHERE, ORDER BY, simple aggregates. Medium: GROUP BY with HAVING, CASE, subqueries, joins if there are several tables. Hard: window functions, CTEs, multi-step logic.${avoid && avoid.length ? `\n- Do not repeat these existing questions: ${avoid.slice(0, 30).join("; ")}` : ""}` }
-  ];
-}
-function parseAIJson(text) {
-  const s = text.replace(/```(?:json)?/gi, ""), a = s.indexOf("{"), b = s.lastIndexOf("}");
-  if (a < 0 || b <= a) throw new Error("The AI reply wasn't JSON.");
-  const obj = JSON.parse(s.slice(a, b + 1));
-  const qs = Array.isArray(obj) ? obj : obj.questions;
-  if (!Array.isArray(qs)) throw new Error("The AI reply had no questions.");
-  return qs;
-}
-function conceptsFromSQL(sql) {
-  const s = sql.toLowerCase(), c = [];
-  if (/^\s*with\b/.test(s)) c.push("cte");
-  if (/\bover\s*\(/.test(s)) c.push("window");
-  if (/\bjoin\b/.test(s)) c.push("join");
-  if (/\(\s*select\b/.test(s.replace(/\bas\s*\(\s*select\b/g, ""))) c.push("subquery");
-  if (/\bhaving\b/.test(s)) c.push("having");
-  if (/\bgroup by\b/.test(s)) c.push("group");
-  if (/\b(count|sum|avg|min|max)\s*\(/.test(s)) c.push("agg");
-  if (/\bcase\b/.test(s)) c.push("case");
-  if (/\bdistinct\b/.test(s)) c.push("distinct");
-  if (/\b(strftime|julianday|date)\s*\(/.test(s)) c.push("dates");
-  if (/\b(substr|upper|lower|trim|instr|replace|length)\s*\(|\blike\b|\|\|/.test(s)) c.push("strings");
-  if (/\bis (not )?null\b|\bcoalesce\s*\(|\bifnull\s*\(/.test(s)) c.push("null");
-  if (/\bwhere\b/.test(s)) c.push("where");
-  if (/\border by\b|\blimit\b/.test(s)) c.push("order");
-  if (!c.length) c.push("select");
-  return c.filter(id => CONCEPTS.some(x => x.id === id)).slice(0, 4);
-}
-function promptHTML(text) {
-  // The model's prompt is shown as text; only `backticks` become <code>.
-  return String(text).split(/\n{2,}/).map(par => `<p>${esc(par).replace(/`([^`]{1,80})`/g, "<code>$1</code>")}</p>`).join("");
-}
-function reversedCopy(dbx, metas) {
-  // Same data, rows stored in the opposite order: if an answer key returns a different order here,
-  // its ORDER BY leaves ties unresolved and a learner's correct query could be marked wrong.
-  const r = new SQL.Database(dbx.export());
-  for (const m of metas) r.run(`CREATE TABLE __rev AS SELECT * FROM ${m.name} ORDER BY rowid DESC; DROP TABLE ${m.name}; ALTER TABLE __rev RENAME TO ${m.name};`);
-  return r;
-}
-function checkAIQuestions(dbx, metas, raw, packId) {
-  const rev = reversedCopy(dbx, metas);
-  const out = [], seen = new Set(), stamp = Date.now().toString(36), report = { written: raw.length, kept: 0, dropped: [] };
-  const drop = (q, why) => report.dropped.push(`${(q && q.title) || "untitled"}: ${why}`);
-  try {
-    for (const q of raw) {
-      if (!q || typeof q.solution !== "string" || typeof q.prompt !== "string" || !q.title) { drop(q, "missing fields"); continue; }
-      const sol = q.solution.trim().replace(/;\s*$/, "");
-      if (sol.includes(";") || /^\s*(insert|update|delete|drop|alter|create|attach|detach|pragma|vacuum|reindex|replace\s+into)\b/i.test(sol) || !/^\s*(select|with)\b/i.test(sol)) { drop(q, "not a single SELECT"); continue; }
-      const a = execOn(dbx, sol);
-      if (a.error) { drop(q, "answer key failed: " + a.error); continue; }
-      const res = a.res;
-      if (!res || !res.values.length) { drop(q, "answer key returned no rows"); continue; }
-      if (res.values.length > 200) { drop(q, "answer key returned too many rows"); continue; }
-      if (res.values.every(r => r.every(v => v === null))) { drop(q, "answer key returned only NULLs"); continue; }
-      const cols = Array.isArray(q.columns) ? q.columns.map(String) : [];
-      if (cols.length && cols.length !== res.columns.length) { drop(q, "column list doesn't match the answer key"); continue; }
-      const b = execOn(rev, sol);
-      if (b.error || !b.res) { drop(q, "answer key isn't stable"); continue; }
-      let ordered = q.ordered !== false && /\border\s+by\b/i.test(sol.replace(/over\s*\([^)]*\)/gi, ""));
-      const sameOrder = b.res.values.length === res.values.length && res.values.every((r, i) => JSON.stringify(r) === JSON.stringify(b.res.values[i]));
-      const sameSet = sameOrder || JSON.stringify(res.values.map(r => JSON.stringify(r)).sort()) === JSON.stringify(b.res.values.map(r => JSON.stringify(r)).sort());
-      if (!sameSet) { drop(q, "ties make the answer ambiguous"); continue; }
-      if (ordered && !sameOrder) ordered = false;
-      const sig = JSON.stringify([res.columns.length, res.values.slice(0, 20)]);
-      if (seen.has(sig)) { drop(q, "duplicate of another question"); continue; }
-      seen.add(sig);
-      const level = LEVELS.includes(q.level) ? q.level : "Medium";
-      out.push({ id: `${packId}-ai${stamp}-${out.length + 1}`, title: String(q.title).slice(0, 60), level, concepts: conceptsFromSQL(sol), prompt: promptHTML(q.prompt), columns: res.columns.slice(), solution: sol + ";", hint: String(q.hint || "Break the question into steps and build the query one clause at a time.").slice(0, 300), followUp: q.followUp ? String(q.followUp).slice(0, 300) : "", ordered, generated: "ai" });
-    }
-  } finally { rev.close(); }
-  // At most 3 per level, easiest first
-  const kept = LEVELS.flatMap(l => out.filter(q => q.level === l).slice(0, 3));
-  report.kept = kept.length;
-  if (report.dropped.length) console.info("QueryReady AI questions left out:", report.dropped);
-  return { questions: kept, report };
-}
-async function writeAIQuestions(dbx, metas, pack, onStep, avoid) {
-  const text = await aiChat(aiPrompt(schemaForAI(dbx, metas), pack.name, avoid), onStep);
-  if (onStep) onStep("Checking every answer key against the data…");
-  return checkAIQuestions(dbx, metas, parseAIJson(text), pack.id);
 }
 
 /* ---------- Kaggle ---------- */
@@ -598,7 +459,6 @@ function renderFind() {
     <div class="sec-head"><h2>Bring your own CSV</h2><span class="sub">Downloaded something from Kaggle by hand? Drop it here.</span></div>
     <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv" multiple hidden><span style="display:inline-block;width:44px;vertical-align:middle;margin-right:10px">${px("db", "")}</span><strong>Drop CSV files here</strong> or click to choose. Everything stays in your browser; questions are generated from the columns.</label>
     <div class="status" id="dropstatus"></div>
-    <div class="win ai-win" style="margin-top:18px">${bar("ai_writer.cfg")}<div class="inner" id="aibox">${aiBoxHTML()}</div></div>
     ${recent.length ? `<div class="sec-head" style="margin-top:18px"><h2 style="font-size:20px">Your loaded datasets</h2></div><div class="grid-cards">${recent.map(packCard).join("")}</div>` : ""}
   </section>`;
   renderLib(lastSearch.q);
@@ -692,28 +552,20 @@ async function loadFromKaggle(ref, title, btn) {
     say("Listing files…");
     const got = await fetchKaggleTables(ref, null, m => say(esc(m)));
     say("Building the database and writing questions…");
-    await createCustomPack({ name: title, kaggle: ref, files: got.files, theme: "Kaggle dataset", blurb: `Loaded live from Kaggle (${ref}).${got.skipped ? ` ${got.skipped} more CSV file(s) were skipped to keep it browser-sized.` : ""}` }, got.tables, m => say(esc(m)));
+    await createCustomPack({ name: title, kaggle: ref, files: got.files, theme: "Kaggle dataset", blurb: `Loaded live from Kaggle (${ref}).${got.skipped ? ` ${got.skipped} more CSV file(s) were skipped to keep it browser-sized.` : ""}` }, got.tables);
     go("practice");
   } catch (err) {
     say(`${esc(err.message || err)} You can <a href="${KAGGLE}/datasets/${esc(ref)}" target="_blank" rel="noopener">download it from Kaggle ↗</a> and drop the CSV below instead.`, true);
   } finally { btn.disabled = false; }
 }
-async function createCustomPack(meta, tables, onStep) {
+async function createCustomPack(meta, tables) {
   await sqlReady;
   const id = (meta.kaggle ? "k-" + meta.kaggle : "u-" + tables.map(t => t.name).join("-")).replace(/[^a-z0-9-]/gi, "-").toLowerCase().slice(0, 60);
   const tmp = new SQL.Database();
   const metas = tables.map(t => loadTable(tmp, t.name, t.csv, t.note, 60000));
-  let questions = generateQuestions(tmp, metas, id), ai = null;
-  if (aiAvailable()) {
-    try {
-      const got = await writeAIQuestions(tmp, metas, { id, name: meta.name }, onStep);
-      ai = { kept: got.report.kept, written: got.report.written, at: Date.now() };
-      // Enough good AI questions: use them. Otherwise top them up with the template questions.
-      if (got.questions.length) questions = got.questions.length >= 5 ? got.questions : LEVELS.flatMap(l => got.questions.filter(q => q.level === l).concat(questions.filter(q => q.level === l)).slice(0, 3));
-    } catch (e) { ai = { error: e.message || String(e) }; }
-  }
+  const questions = generateQuestions(tmp, metas, id);
   tmp.close();
-  const pack = Object.assign({ id, questions, ai, tables: metas.map(m => ({ name: m.name, note: (tables.find(t => t.name === m.name).note || "") + (m.truncated ? ` Only the first 60,000 of ${m.truncated.toLocaleString()} rows were loaded.` : "") })) }, meta);
+  const pack = Object.assign({ id, questions, tables: metas.map(m => ({ name: m.name, note: (tables.find(t => t.name === m.name).note || "") + (m.truncated ? ` Only the first 60,000 of ${m.truncated.toLocaleString()} rows were loaded.` : "") })) }, meta);
   S.custom[id] = pack;
   const rows = tables.map(t => ({ name: t.name, note: t.note, csv: t.csv }));
   pack.saved = saveCsv(id, rows);
@@ -731,7 +583,7 @@ function wireDrop() {
     try {
       const used = new Set();
       const tables = await Promise.all(list.map(async f => ({ name: tableNameFor(f.name, used), note: `Uploaded from ${f.name}.`, csv: decodeText(await f.arrayBuffer()) })));
-      await createCustomPack({ name: list.map(f => f.name.replace(/\.csv$/i, "")).join(" + "), theme: "Your upload", blurb: `Your own data: ${list.map(f => f.name).join(", ")}.` }, tables, m => ($("dropstatus").textContent = m));
+      await createCustomPack({ name: list.map(f => f.name.replace(/\.csv$/i, "")).join(" + "), theme: "Your upload", blurb: `Your own data: ${list.map(f => f.name).join(", ")}.` }, tables);
       go("practice");
     } catch (err) { alertBox(err.message || String(err)); }
   };
@@ -781,7 +633,7 @@ function conceptTags(q) { return q.concepts.map(c => chapter(c)).filter(Boolean)
 function questionHTML(q, idx, total, ctx) {
   const st = ctx.state(q);
   const draft = ctx.draft(q) ?? `-- ${q.title}\nSELECT `;
-  return `${bar("question.md", `<span class="meta">${ctx.mode === "mock" ? "mock interview" : esc(active.pack.name)}</span>`)}<div class="inner"><div class="q-head"><span class="tag lv-${q.level}">${q.level}</span>${q.generated === "ai" ? `<span class="tag ai-tag" title="Written by an AI model; the answer key was checked against this data">AI</span>` : ""}<span class="meta">Question ${idx + 1} of ${total}</span>${conceptTags(q)}<h2 class="q-title">${esc(q.title)}</h2></div>
+  return `${bar("question.md", `<span class="meta">${ctx.mode === "mock" ? "mock interview" : esc(active.pack.name)}</span>`)}<div class="inner"><div class="q-head"><span class="tag lv-${q.level}">${q.level}</span><span class="meta">Question ${idx + 1} of ${total}</span>${conceptTags(q)}<h2 class="q-title">${esc(q.title)}</h2></div>
     <div class="prompt">${q.prompt}</div>
     <div class="cols">Return these columns, in order: ${q.columns.map(c => `<code>${esc(c)}</code>`).join(" ")}</div>
     ${st.hint ? `<div class="callout"><strong>Hint.</strong> ${esc(q.hint)}</div>` : ""}
@@ -838,35 +690,6 @@ function showSolution(q) {
 
 /* ---------- Practice ---------- */
 function qState(id) { const s = S.q[id]; if (!s || !s.attempts) return "none"; if (s.solved && !s.revealed) return "solved"; if (s.revealed) return "revealed"; return "tried"; }
-function aiBoxHTML() {
-  const status = aiAvailable() ? "On. Nothing to set up." : "Off right now, so questions come from the built-in generator.";
-  return `<div class="ai-head">${px("bulb", "AI")}<div><h3 style="font-size:19px">AI question writer</h3>
-    <p class="meta" style="margin:4px 0 0">When you load a dataset, a free AI model (NVIDIA Nemotron via OpenRouter) writes interview questions about that specific data. Every answer key is run against the data first, and anything that fails is dropped. Status: <strong>${status}</strong></p></div></div>`;
-}
-function aiNote(p) {
-  const n = p.questions.filter(x => x.generated === "ai").length, t = p.questions.filter(x => x.generated && x.generated !== "ai").length;
-  const parts = [];
-  if (n) parts.push(`${plural(n, "question")} written by an AI model for this dataset`);
-  if (t) parts.push(`${plural(t, "question")} generated from its columns`);
-  let msg = parts.length ? parts.join(", ") + ". Every answer key was run against the data before it was shown." : "";
-  if (p.ai && p.ai.error && !n) msg += ` The AI writer wasn't available, so the built-in generator wrote these. (${p.ai.error})`;
-  return msg ? `<p class="meta" style="padding:0 16px 12px;margin:0">${esc(msg.trim())}</p>` : "";
-}
-async function moreAIQuestions(p) {
-  const btn = $("aimore"), st = $("aistatus"), say = m => { if (st) st.textContent = m; };
-  btn.disabled = true;
-  try {
-    const got = await writeAIQuestions(db, active.meta, p, say, p.questions.map(q => q.title));
-    if (!got.questions.length) { say(`The AI wrote ${got.report.written} questions but none passed the answer-key check. Try again.`); return; }
-    for (const q of got.questions) { const r = execOn(db, q.solution); expected[q.id] = r.res; p.questions.push(q); }
-    if (p.builtin) { S.ai[p.id] = (S.ai[p.id] || []).concat(got.questions); }
-    const sorted = p.questions.slice().sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
-    S.cur[p.id] = sorted.indexOf(got.questions[0]); save(); lastResult = null;
-    await renderPractice();
-    const st2 = $("aistatus"); if (st2) st2.textContent = `Added ${plural(got.questions.length, "new question")}, every answer key checked against the data.${got.report.dropped.length ? ` ${got.report.dropped.length} more didn't pass the check and ${got.report.dropped.length === 1 ? "was" : "were"} left out.` : ""}`;
-  } catch (e) { say(`${e.message || e} Your current questions are unchanged.`); }
-  finally { if (btn.isConnected) btn.disabled = false; }
-}
 async function renderPractice() {
   if (!active) {
     const p = S.packId && packById(S.packId);
@@ -884,8 +707,7 @@ async function renderPractice() {
       <a class="btn small" href="#find">Change dataset</a><a class="btn small primary" href="#mock">Mock interview</a></div>
       <div class="qrail" id="rail">${sorted.map((x, j) => `<button type="button" data-i="${j}" data-state="${qState(x.id)}" aria-current="${j === i}" title="${esc(x.title)}"><span class="dot"></span>${x.level[0]}${j + 1}</button>`).join("")}</div>
       ${savedNote(p) ? `<div class="callout" role="note" style="margin:0 16px 12px"><strong>Heads up:</strong> ${esc(savedNote(p))}</div>` : ""}
-      ${aiNote(p)}
-      ${aiAvailable() ? `<div class="ai-row"><button class="btn small" type="button" id="aimore">${px("bulb")} Write new AI questions</button><span class="meta" id="aistatus" role="status" aria-live="polite"></span></div>` : ""}</div>
+      ${p.questions.some(x => x.generated) ? `<p class="meta" style="padding:0 16px 12px;margin:0">Questions for this dataset were generated from its columns and checked against the data.</p>` : ""}</div>
     <section class="panel q" id="qpanel"></section>
     <section class="panel results" id="results" aria-live="polite"></section>
   </div><aside class="side" id="side">${schemaPanel()}</aside></div>`;
@@ -898,15 +720,13 @@ async function renderPractice() {
   const draw = () => { $("qpanel").innerHTML = questionHTML(q, i, sorted.length, ctx); wireQuestion(q, ctx); };
   draw();
   $("rail").onclick = e => { const b = e.target.closest("button"); if (b) { S.cur[p.id] = +b.dataset.i; save(); lastResult = null; renderPractice(); } };
-  if ($("aimore")) $("aimore").onclick = () => moreAIQuestions(p);
 }
 
 /* ---------- Mock interview ---------- */
 let tick = null;
 const MOCK_MIN = 25, WEIGHT = { Easy: 20, Medium: 35, Hard: 45 };
 function pickMock(p) {
-  // Prefer AI-written questions when the pack has them: they read more like a real interview.
-  const pick = l => { const all = p.questions.filter(q => q.level === l), ai = all.filter(q => q.generated === "ai"), xs = ai.length ? ai : all; return xs[Math.floor(Math.random() * xs.length)]; };
+  const pick = l => { const xs = p.questions.filter(q => q.level === l); return xs[Math.floor(Math.random() * xs.length)]; };
   return LEVELS.map(pick).filter(Boolean);
 }
 async function renderMock() {
