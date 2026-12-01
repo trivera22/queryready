@@ -183,3 +183,21 @@ python3 -m http.server 8000
 - More dialects (Postgres via PGlite) so users can practice the syntax their target company uses.
 - Company-style question sets ("product analytics", "marketing", "finance").
 - Analytics events for the course experiments (A/B test hint timing, guide prompts).
+
+## Accounts with Supabase (2026-12-01)
+
+Tanner asked for accounts so people keep their progress across devices. Chose **Supabase** (free, works from a static
+GitHub Pages site, row-level security) over Firebase (equally viable, Google tooling) and the Cloudflare Worker plus a
+database (we would have had to build sign-in and password security ourselves).
+
+- Sign-in is email + password, with "Confirm email" turned off in Supabase because the free built-in email sender
+  allows only a few emails per hour. "Forgot password" sends a reset link (PKCE flow, so it opens in the same browser).
+- Guest mode is unchanged. On sign-in, local progress is merged into the account. Every save is debounced 2.5 s,
+  pulls the account copy, merges, then upserts, so two devices never overwrite each other. Merge only grows progress
+  (solved stays solved, mocks/reads/AI questions are unioned, local drafts win).
+- Synced: `S.q`, `S.mocks`, `S.reads`, `S.ai`, `S.drafts`. Not synced: loaded Kaggle CSVs (too big), the running mock.
+- Sign out clears personal progress from the browser (shared computers) but keeps loaded datasets.
+- "Reset all progress" while signed in also clears the account copy. "Delete my account" calls the
+  `delete_my_account()` SQL function, which deletes the auth user and cascades to the progress row.
+- supabase-js 2.49.4 UMD is vendored in `vendor/supabase.js` (MIT, see `vendor/supabase-js-LICENSE`).
+- Setup steps and the SQL live in `supabase/`. Empty `QR_ACCOUNTS` in `config.js` turns the feature off.

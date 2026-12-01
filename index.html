@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Silkscreen&display=swap">
-<link rel="stylesheet" href="styles.css?v=20">
+<link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -22,17 +22,19 @@
     <a href="#guide" data-v="guide">Guide</a>
     <a href="#ready" data-v="ready">Readiness</a>
   </nav>
+  <a class="acct-link" id="acct" href="#account" hidden>Sign in</a>
 </div></header>
 <div id="busy" class="wrap status" hidden></div>
 <main id="view"><div class="wrap section status">Loading…</div></main>
 <footer><div class="wrap">
-  <span>QueryReady runs entirely in your browser: SQLite via <a href="https://sql.js.org" target="_blank" rel="noopener">sql.js</a>, datasets from <a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle</a>. Progress is saved on this device only.</span>
+  <span>QueryReady runs entirely in your browser: SQLite via <a href="https://sql.js.org" target="_blank" rel="noopener">sql.js</a>, datasets from <a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle</a>. <span id="savenote">Progress is saved on this device only.</span></span>
   <span>Built-in datasets are CC0 (public domain) Kaggle datasets, lightly cleaned; each pack links to its source.</span>
 </div></footer>
 <script src="vendor/sql-wasm.js"></script>
-<script src="config.js?v=20"></script>
+<script src="vendor/supabase.js?v=2.49.4"></script>
+<script src="config.js?v=21"></script>
 <script src="packs.js?v=16"></script>
 <script src="guide.js?v=16"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

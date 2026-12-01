@@ -4,3 +4,10 @@
 window.QR_AI = {
   proxy: "https://queryready-ai.rivert2022.workers.dev"
 };
+// Accounts (see supabase/README.md). url is the Supabase Project URL; anonKey is the public
+// "anon" or "publishable" key, which is safe here because row-level security protects the data.
+// NEVER put the service_role or secret key here. Leave both empty to turn accounts off.
+window.QR_ACCOUNTS = {
+  url: "",
+  anonKey: ""
+};
