@@ -200,15 +200,15 @@ async function openPack(pack, csvTables) {
    that keeps the key as a secret (its URL is in config.js). Every answer key the model writes is run against
    the real data and dropped if it errors, returns nothing, or has an ambiguous order. The template
    generator above is always the fallback. */
-const AI_CFG = Object.assign({ proxy: "", models: ["nvidia/nemotron-3.5-lightning:free"] }, window.QR_AI || {});
+const AI_CFG = Object.assign({ proxy: "", models: ["nvidia/nemotron-3-ultra-550b-a55b:free"] }, window.QR_AI || {});
 function aiAvailable() { return !!AI_CFG.proxy; }
 async function aiChat(messages, onStep) {
   const url = AI_CFG.proxy, headers = { "Content-Type": "application/json" };
   let lastErr = null;
   for (const model of AI_CFG.models) {
     // Show a running clock so a slow answer never looks stuck.
-    const c = new AbortController(), t = setTimeout(() => c.abort(), 180000), t0 = Date.now(), name = model.split("/")[1].replace(/:free$/, "");
-    const tick = () => { if (onStep) onStep(`Asking ${name} to write questions for this data… ${Math.round((Date.now() - t0) / 1000)}s (this can take a minute or two)`); };
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 240000), t0 = Date.now(), name = model.split("/")[1].replace(/:free$/, "");
+    const tick = () => { if (onStep) onStep(`Asking ${name} to write questions for this data… ${Math.round((Date.now() - t0) / 1000)}s (usually 2 to 3 minutes)`); };
     const clock = setInterval(tick, 1000);
     try {
       tick();
