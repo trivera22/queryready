@@ -312,3 +312,23 @@ footer .wrap { padding-block: 8px 30px; display: flex; flex-wrap: wrap; gap: 6px
 .ai-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0 16px 14px; }
 .ai-row .btn svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
 .tag.ai-tag { background: var(--amber); color: var(--paper-ink); border: 1.5px solid var(--line-dark); font: 400 11px var(--pixel); }
+
+/* Accounts */
+.acct-link { text-decoration: none; color: var(--cream); font-weight: 700; font-size: 14px; padding: 5px 12px; border: 2px solid var(--amber); border-radius: 4px; white-space: nowrap; }
+.acct-link:hover { background: var(--amber); color: var(--paper-ink); }
+.acct-link[data-on="1"] { border-color: var(--line); color: var(--muted); }
+.acct-link[data-on="1"]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #7bc47f; margin-right: 7px; vertical-align: 1px; }
+.acct-wrap { max-width: 620px; }
+.acct .inner { padding: 20px 22px 22px; display: grid; gap: 14px; }
+.acct h1 { font-size: clamp(26px, 4vw, 34px); margin: 0; }
+.acct p { margin: 0; }
+.acct-form { display: grid; gap: 12px; }
+.acct-form label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+.acct-form input { font-size: 16px; padding: 10px 12px; border: 2px solid var(--line-dark); border-radius: 4px; background: #fbf0dc; color: var(--paper-ink); min-width: 0; }
+.acct-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line-dark); }
+.acct-tabs button { background: none; border: 2px solid transparent; border-bottom: 0; padding: 6px 14px; font-weight: 600; color: var(--paper-muted); border-radius: 4px 4px 0 0; margin-bottom: -2px; cursor: pointer; }
+.acct-tabs button[aria-selected="true"] { color: var(--paper-ink); border-color: var(--line-dark); background: var(--cream-2); }
+.acct-danger summary { cursor: pointer; color: var(--rust-2); font-weight: 600; }
+.acct-danger { display: grid; gap: 8px; }
+.acct-danger[open] { padding-top: 4px; }
+@media (max-width: 640px) { .acct-link { position: absolute; top: 12px; right: 16px; } }

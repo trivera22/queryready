@@ -59,7 +59,8 @@ const blank = () => ({ packId: null, cur: {}, drafts: {}, q: {}, reads: {}, mock
 let S = blank();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.q) S = Object.assign(blank(), s); } catch (e) {}
 let saveWarned = false;
-function save() {
+function save() { saveLocal(); queuePush(); }
+function saveLocal() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }
   catch (e) {
     // Browser storage is full (or blocked). Say so once instead of silently losing progress.
@@ -71,6 +72,180 @@ function storageNotice(msg) {
   if (!b) { b = document.createElement("div"); b.id = "notice"; b.className = "wrap"; b.style.paddingTop = "12px"; $("view").before(b); }
   b.hidden = false; b.innerHTML = `<div class="err" role="alert">${esc(msg)} <button type="button" class="btn small" id="dismissnote">OK</button></div>`;
   $("dismissnote").onclick = () => { b.hidden = true; b.innerHTML = ""; };
+}
+
+/* ---------- Accounts (optional): Supabase sign-in + cloud copy of progress ----------
+   Guests keep using localStorage only. When someone signs in, their local progress is merged into
+   the account and every later save is merged again, so two devices never overwrite each other.
+   The key in config.js is the public "anon/publishable" key: row-level security in
+   supabase/setup.sql means each signed-in person can read and write only their own row. */
+const ACC = window.QR_ACCOUNTS || {};
+const sb = ACC.url && ACC.anonKey && window.supabase
+  ? window.supabase.createClient(ACC.url, ACC.anonKey, { auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+  : null;
+const SYNCED = ["q", "mocks", "reads", "ai", "drafts"];
+let user = null, recovering = false, syncMsg = "", pushTimer = null, overwriteNext = false, firstSync = null;
+const pickSynced = o => Object.fromEntries(SYNCED.map(k => [k, o[k]]));
+function mergeQ(a, b) {
+  if (!a) return b; if (!b) return a;
+  const base = (b.attempts || 0) > (a.attempts || 0) ? Object.assign({}, a, b) : Object.assign({}, b, a);
+  const at = [a.solvedAt, b.solvedAt].filter(Boolean);
+  return Object.assign(base, {
+    attempts: Math.max(a.attempts || 0, b.attempts || 0),
+    hint: !!(a.hint || b.hint), revealed: !!(a.revealed || b.revealed), solved: !!(a.solved || b.solved),
+    concepts: [...new Set([...(a.concepts || []), ...(b.concepts || [])])],
+    solvedAt: at.length ? Math.min(...at) : undefined
+  });
+}
+// a = this device, b = the account. Progress only ever grows: solved stays solved, mocks and reads add up.
+function mergeProgress(a, b) {
+  a = a || {}; b = b || {};
+  const q = Object.assign({}, a.q);
+  for (const [id, r] of Object.entries(b.q || {})) q[id] = mergeQ(q[id], r);
+  const mocks = {}; for (const m of [...(b.mocks || []), ...(a.mocks || [])]) mocks[m.date + "|" + m.pack] = m;
+  const ai = Object.assign({}, b.ai);
+  for (const [pid, list] of Object.entries(a.ai || {})) { const seen = new Set((ai[pid] || []).map(x => x.id)); ai[pid] = (ai[pid] || []).concat(list.filter(x => !seen.has(x.id))); }
+  return {
+    q, ai,
+    mocks: Object.values(mocks).sort((x, y) => x.date - y.date),
+    reads: Object.assign({}, b.reads, a.reads),
+    drafts: Object.assign({}, b.drafts, a.drafts)
+  };
+}
+function setSync(msg) { syncMsg = msg; const el = $("syncmsg"); if (el) el.textContent = msg; paintAccount(); }
+async function pullMerge() {
+  const { data, error } = await sb.from("progress").select("data").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  if (data && data.data) { Object.assign(S, mergeProgress(pickSynced(S), data.data)); saveLocal(); }
+}
+async function push() {
+  clearTimeout(pushTimer); pushTimer = null;
+  if (!sb || !user) return;
+  try {
+    if (overwriteNext) overwriteNext = false; else await pullMerge();
+    const { error } = await sb.from("progress").upsert({ user_id: user.id, data: pickSynced(S), updated_at: new Date().toISOString() });
+    if (error) throw error;
+    setSync("Saved to your account at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  } catch (e) {
+    console.warn("QueryReady sync:", e);
+    setSync("Couldn't reach your account just now. Progress is safe on this device and will sync on your next save.");
+  }
+}
+function queuePush() { if (sb && user) { clearTimeout(pushTimer); pushTimer = setTimeout(push, 2500); } }
+const signedInView = () => ["ready", "account"].includes((location.hash || "#find").slice(1).split("-")[0]);
+function onSignedIn(u) {
+  const changed = !user || user.id !== u.id; user = u; paintAccount();
+  if (!changed) return;
+  setSync("Syncing your progress…");
+  firstSync = push().then(() => { if (signedInView() || (location.hash || "").startsWith("#guide")) route(); });
+}
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    // Supabase advises against awaiting its own calls inside this callback, so defer the work.
+    setTimeout(() => {
+      if (event === "PASSWORD_RECOVERY") { recovering = true; if (session) onSignedIn(session.user); go("account"); return; }
+      if (session && session.user) onSignedIn(session.user);
+      else if (user) { user = null; paintAccount(); }
+      if (/[?&](code|error)=/.test(location.search)) history.replaceState(null, "", location.pathname + location.hash);
+    }, 0);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && user && !pushTimer) pullMerge().then(() => { if (signedInView()) route(); }).catch(() => {});
+    if (document.visibilityState === "hidden" && pushTimer) push();
+  });
+}
+function paintAccount() {
+  const a = $("acct"); if (!a) return;
+  a.hidden = !sb;
+  a.textContent = user ? "Account" : "Sign in";
+  a.title = user ? "Signed in as " + user.email : "Sign in to keep your progress on any device";
+  a.dataset.on = user ? "1" : "";
+  const f = $("savenote");
+  if (f && sb) f.textContent = user ? "Your progress is saved to your account." : "Progress is saved on this device unless you sign in.";
+}
+function savedWhere() {
+  if (user) return `Saved to your account`;
+  return sb ? `Saved in this browser only · <a href="#account">Sign in to keep it</a>` : "Saved in this browser only";
+}
+const authRedirect = () => location.origin + location.pathname;
+function renderAccount() {
+  const shell = inner => `<div class="wrap section acct-wrap"><div class="panel acct">${bar("account.cfg")}<div class="inner">${inner}</div></div></div>`;
+  if (!sb) { $("view").innerHTML = shell(`<h1 class="h2">Accounts</h1><p>Accounts aren't switched on for this copy of QueryReady. Your progress is saved in this browser.</p>`); return; }
+  if (recovering) {
+    $("view").innerHTML = shell(`<h1 class="h2">Choose a new password</h1>
+      <form id="newpw" class="acct-form"><label>New password<input type="password" id="pw1" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn primary" type="submit">Save password</button><p class="status" id="amsg" role="status"></p></form>`);
+    $("newpw").onsubmit = async e => {
+      e.preventDefault(); const m = $("amsg"); m.className = "status"; m.textContent = "Saving…";
+      const { error } = await sb.auth.updateUser({ password: $("pw1").value });
+      if (error) { m.className = "status err"; m.textContent = error.message; return; }
+      recovering = false; renderAccount();
+    };
+    return;
+  }
+  if (user) {
+    const solved = Object.values(S.q).filter(s => s.solved && !s.revealed).length;
+    $("view").innerHTML = shell(`<h1 class="h2">Your account</h1>
+      <p>Signed in as <strong>${esc(user.email)}</strong>. Your answers, mock interviews, guide chapters and AI questions are saved to this account, so you can pick up on any device.</p>
+      <p class="meta">${plural(solved, "question")} solved · ${plural(S.mocks.length, "mock interview")} · <span id="syncmsg" role="status">${esc(syncMsg)}</span></p>
+      <p class="meta">Datasets you load from Kaggle stay on the device you loaded them on, because they are too large to store in an account.</p>
+      <div class="actions"><a class="btn primary" href="#ready">See my readiness</a><button class="btn" id="syncnow" type="button">Sync now</button><button class="btn" id="signout" type="button">Sign out</button></div>
+      <details class="acct-danger"><summary>Delete my account</summary><p class="meta">This permanently deletes your account and the progress saved in it. Progress on this device is kept.</p>
+        <button class="btn small" id="delacct" type="button">Delete my account</button><span class="meta" id="delmsg" role="status"></span></details>`);
+    $("syncnow").onclick = () => { setSync("Syncing…"); push().then(() => renderAccount()); };
+    $("signout").onclick = async () => {
+      $("signout").disabled = true;
+      if (pushTimer) await push();
+      await sb.auth.signOut();
+      // Leave nothing personal behind on a shared computer; loaded datasets stay.
+      S = Object.assign(blank(), { custom: S.custom, packId: S.packId, cur: S.cur }); saveLocal();
+      user = null; syncMsg = ""; paintAccount(); renderAccount();
+    };
+    $("delacct").onclick = async () => {
+      const m = $("delmsg"); m.textContent = " Deleting…";
+      const { error } = await sb.rpc("delete_my_account");
+      if (error) { m.textContent = " " + error.message; return; }
+      await sb.auth.signOut(); user = null; syncMsg = ""; paintAccount(); renderAccount();
+    };
+    return;
+  }
+  $("view").innerHTML = shell(`<h1 class="h2">Keep your progress on any device</h1>
+    <p>You can practice without an account. Sign in to save your answers, mock interviews and readiness score to your account. Anything you've already done in this browser comes with you.</p>
+    <div class="acct-tabs" role="tablist"><button type="button" role="tab" data-mode="in" aria-selected="true">Sign in</button><button type="button" role="tab" data-mode="up" aria-selected="false">Create account</button></div>
+    <form id="authf" class="acct-form">
+      <label>Email<input type="email" id="aemail" autocomplete="email" required></label>
+      <label>Password<input type="password" id="apw" autocomplete="current-password" minlength="8" required></label>
+      <div class="actions"><button class="btn primary" type="submit" id="asubmit">Sign in</button><button class="btn ghost small" type="button" id="forgot">Forgot password?</button></div>
+      <p class="status" id="amsg" role="status"></p>
+    </form>`);
+  let mode = "in";
+  const msg = (t, bad) => { const m = $("amsg"); m.className = "status" + (bad ? " err" : ""); m.textContent = t; };
+  document.querySelector(".acct-tabs").onclick = e => {
+    const b = e.target.closest("[data-mode]"); if (!b) return; mode = b.dataset.mode;
+    document.querySelectorAll(".acct-tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+    $("asubmit").textContent = mode === "in" ? "Sign in" : "Create account";
+    $("apw").autocomplete = mode === "in" ? "current-password" : "new-password";
+    $("forgot").hidden = mode !== "in"; msg("");
+  };
+  $("forgot").onclick = async () => {
+    const email = $("aemail").value.trim();
+    if (!email) { msg("Type your email above first, then press Forgot password.", true); $("aemail").focus(); return; }
+    msg("Sending…");
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: authRedirect() });
+    msg(error ? error.message : "If that email has an account, a reset link is on its way. Open it in this same browser.", !!error);
+  };
+  $("authf").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("aemail").value.trim(), password = $("apw").value;
+    $("asubmit").disabled = true; msg(mode === "in" ? "Signing in…" : "Creating your account…");
+    const res = mode === "in"
+      ? await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signUp({ email, password, options: { emailRedirectTo: authRedirect() } });
+    $("asubmit").disabled = false;
+    if (res.error) { msg(res.error.message === "Invalid login credentials" ? "That email and password don't match an account." : res.error.message, true); return; }
+    if (!res.data.session) { msg("Almost done: check your email and open the confirmation link in this browser."); return; }
+    onSignedIn(res.data.user); renderAccount();
+  };
 }
 function qs(id) { return S.q[id] || (S.q[id] = { attempts: 0, hint: false, revealed: false, solved: false, concepts: [] }); }
 // Browsers give a site about 5 MB of localStorage. Keep loaded CSVs under ~3 MB in total
@@ -545,14 +720,14 @@ function grade(q, res) {
 }
 
 /* ---------- Layout shell ---------- */
-const VIEWS = { find: "Find data", practice: "Practice", mock: "Mock interview", guide: "Guide", ready: "Readiness" };
+const VIEWS = { find: "Find data", practice: "Practice", mock: "Mock interview", guide: "Guide", ready: "Readiness", account: "Account" };
 function route() {
   const h = (location.hash || "#find").slice(1); const [view, arg] = h.split("-", 2).length ? [h.split("-")[0], h.slice(h.indexOf("-") + 1)] : [h];
   const v = VIEWS[view] ? view : "find";
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
   scrollStrip(document.querySelector('nav.tabs a[aria-current="page"]'));
   closeDrawer();
-  const r = { find: renderFind, practice: renderPractice, mock: renderMock, guide: () => renderGuide(h.includes("-") ? arg : null), ready: renderReady }[v];
+  const r = { find: renderFind, practice: renderPractice, mock: renderMock, guide: () => renderGuide(h.includes("-") ? arg : null), ready: renderReady, account: renderAccount }[v];
   Promise.resolve(r()).catch(err => { $("view").innerHTML = `<div class="wrap section"><div class="err">${esc(err.message || err)}</div></div>`; setBusy(null); });
   window.scrollTo({ top: 0 });
 }
@@ -1164,7 +1339,7 @@ function renderReady() {
   const nextQ = weak ? practiceFor(weak).find(x => qState(x.q.id) !== "solved") : null;
   const solvedAll = Object.values(S.q).filter(s => s.solved && !s.revealed).length;
   $("view").innerHTML = `<div class="wrap section" style="display:grid;gap:18px">
-    <div class="sec-head"><h1 class="h2" style="font-size:clamp(30px,4vw,42px)">How ready are you?</h1><span class="sub">Saved in this browser only</span></div>
+    <div class="sec-head"><h1 class="h2" style="font-size:clamp(30px,4vw,42px)">How ready are you?</h1><span class="sub">${savedWhere()}</span></div>
     <div class="ready-top">
       <div class="panel gauge">${bar("readiness.exe")}<div class="inner"><div class="gauge-row">${dial(r.score)}<div><div class="meta">Readiness score</div><div class="score-big">${r.score}<span style="font-size:.4em;color:var(--paper-muted)">/100</span></div><div class="verdict-word">${label}</div></div></div>
         <div class="meter" role="img" aria-label="${r.score} out of 100">${Array.from({ length: 20 }, (_, i) => `<i class="${i < Math.round(r.score / 5) ? "on" : ""}"></i>`).join("")}</div>
@@ -1187,8 +1362,8 @@ function renderReady() {
     navigator.clipboard.writeText(lines.join("\n")).then(() => ($("copied").textContent = "Copied"), () => ($("copied").textContent = "Copy blocked by the browser"));
   };
   $("resetall").onclick = () => {
-    $("confirm").innerHTML = ` <span class="meta">This clears every answer, mock and upload in this browser.</span> <button class="btn small" id="yes" type="button">Clear everything</button> <button class="btn ghost small" id="no" type="button">Cancel</button>`;
-    $("yes").onclick = () => { Object.keys(S.custom).forEach(id => { try { localStorage.removeItem("qr-csv-" + id); } catch (_) {} }); S = blank(); save(); active = null; clearInterval(tick); renderReady(); };
+    $("confirm").innerHTML = ` <span class="meta">This clears every answer, mock and upload in this browser${user ? " and in your account" : ""}.</span> <button class="btn small" id="yes" type="button">Clear everything</button> <button class="btn ghost small" id="no" type="button">Cancel</button>`;
+    $("yes").onclick = () => { Object.keys(S.custom).forEach(id => { try { localStorage.removeItem("qr-csv-" + id); } catch (_) {} }); S = blank(); overwriteNext = true; save(); active = null; clearInterval(tick); renderReady(); };
     $("no").onclick = () => ($("confirm").innerHTML = "");
   };
 }
@@ -1197,6 +1372,7 @@ function renderReady() {
 // The view element survives route changes; delegate its clicks once.
 wireSchema($("view"));
 wireChapter($("view"));
+paintAccount();
 if (S.mock && S.mock.running) {
   tick = setInterval(paintTimer, 500);
 }
