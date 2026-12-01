@@ -224,7 +224,7 @@ async function aiChat(messages, onStep) {
       if (msg.content) return msg.content;
       // Some models put their whole answer in the reasoning text. Use it only if it holds the JSON list we asked for.
       if (typeof msg.reasoning === "string" && /\[\s*\{/.test(msg.reasoning)) return msg.reasoning;
-      console.info("AI empty answer", { finish: ch.finish_reason, usage: data.usage });
+      console.info("AI empty answer", JSON.stringify({ finish: ch.finish_reason, usage: data.usage, reasoningChars: (msg.reasoning || "").length }));
       lastErr = new Error(ch.finish_reason === "length" ? "The AI model ran out of room while thinking and wrote no questions." : "The AI model returned an empty answer.");
     } catch (e) {
       // A timeout may still have used up a request on the server, so don't spend another on the backup model.
