@@ -55,7 +55,8 @@ export default {
       messages: body.messages.map(m => ({ role: m.role === "system" ? "system" : "user", content: String(m.content) })),
       temperature: Math.min(Math.max(Number(body.temperature) || 0.4, 0), 1),
       max_tokens: Math.min(Number(body.max_tokens) || MAX_TOKENS, MAX_TOKENS),
-      reasoning: { effort: "low", exclude: true },
+      // Lightning ignores "effort" and can spend every token thinking, so its reasoning is switched off.
+      reasoning: body.model.includes("lightning") ? { enabled: false } : { effort: "low", exclude: true },
     };
 
     // Same dataset, same prompt: answer from the cache instead of spending free quota.

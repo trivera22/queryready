@@ -220,9 +220,12 @@ async function aiChat(messages, onStep) {
         if (r.status === 401) break;
         continue;
       }
-      const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-      if (text) return text;
-      lastErr = new Error("The AI model returned an empty answer.");
+      const ch = (data.choices && data.choices[0]) || {}, msg = ch.message || {};
+      if (msg.content) return msg.content;
+      // Some models put their whole answer in the reasoning text. Use it only if it holds the JSON list we asked for.
+      if (typeof msg.reasoning === "string" && /\[\s*\{/.test(msg.reasoning)) return msg.reasoning;
+      console.info("AI empty answer", { finish: ch.finish_reason, usage: data.usage });
+      lastErr = new Error(ch.finish_reason === "length" ? "The AI model ran out of room while thinking and wrote no questions." : "The AI model returned an empty answer.");
     } catch (e) {
       // A timeout may still have used up a request on the server, so don't spend another on the backup model.
       if (e.name === "AbortError") throw new Error("The AI model took too long to answer.");
