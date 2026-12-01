@@ -140,6 +140,19 @@ A full pass at 1280px, 390px and 320px wide, with automated accessibility checks
 - Storage (added after the review, at Tanner's request): browsers give a site about 5 MB of localStorage. Loaded datasets are only kept if all of them together stay under 3 MB, so there is always room for progress. A dataset that is too big, or doesn't fit, gets a "Heads up" note in the practice view and a "Not saved in this browser" line on its card. Kaggle datasets just re-download next time, and uploads ask you to drop the CSV in again. If progress itself ever fails to save, a one-time banner says storage is full and how to free it.
 - Drawer focus trap (also requested): while the field-guide drawer is open, Tab and Shift+Tab cycle only through its controls.
 
+## AI-written questions (2026-12-01)
+
+Tanner asked for dataset-specific questions written by an LLM, so practice and mock interviews feel more like the real thing. They use a free model on OpenRouter, now `nvidia/nemotron-3.5-lightning:free` (see the opt-in note below).
+
+- **Where the key lives.** The site is public and static, so an API key in its code would be readable by anyone. The key lives only in a Cloudflare Worker (`ai-proxy/worker.js`) as a secret. The site calls the Worker, whose URL is in `config.js`. The Worker forwards only to the two free models, only for the QueryReady origin, limits each visitor to 8 requests per 10 minutes, and can cache identical requests in KV to save quota. Tanner chose this over making visitors paste their own key, because it needs no setup from anyone using the site. With `config.js` empty the feature is simply off.
+- **What the model sees.** The table names, row counts and every column's type, distinct and NULL counts, example values or ranges, plus 3 sample rows. It never sees the whole dataset. The prompt asks for 8 questions (3 Easy, 3 Medium, 2 Hard) phrased like a hiring manager would ask them, in SQLite, with explicit sorting, tie-breakers and rounding, returned as JSON.
+- **Nothing reaches a learner unchecked.** Every answer key is run against the real data before it is shown. A question is dropped if it is not a single SELECT, errors (for example Postgres-only functions), returns no rows, more than 200 rows or only NULLs, has the wrong number of columns, or duplicates another question. To catch unresolved ties, the key is also run on a copy of the data with every table's rows stored in reverse order. If the rows differ, the question is dropped. If only the order differs, it is graded as a set, so a learner is never marked wrong because of an arbitrary tie order. Concept tags are derived from the SQL itself, not trusted from the model, and the prompt text is escaped (only `backticks` become code).
+- **Fallback.** The built-in questions are always there, so if the AI fails or is out of quota the learner just sees a message and keeps practicing.
+- **Live test (2026-12-01).** The first real run on the coffee pack took about 140 seconds. The model wrote 8 questions, and 7 passed; one was dropped for returning too many rows. So the client now waits up to 4 minutes, shows a running clock, and never retries on the backup model after a timeout, because that would spend a second request from the 50-a-day free quota.
+- **Paused, then back as an opt-in (2026-12-01).** Tanner first had the feature taken off the live site (kept on the `ai-questions` branch), then asked for it back with regular questions as the default. Loading a dataset no longer calls the AI at all. Every pack, including the 8 built-in ones, has an optional "Add AI questions" button that adds AI-written questions on top of the built-in ones. This also saves the 50-a-day quota, since only people who want AI questions use it.
+- **Faster model.** To fix the slow answers (about 140 seconds with Ultra), Tanner picked `nvidia/nemotron-3.5-lightning:free`. It is the only model the site asks for, so a failure never spends a second request. The client waits up to 3 minutes with a running clock. The Worker's model allowlist includes it, so the Worker had to be redeployed with the new `ai-proxy/worker.js`.
+- **Where it shows up.** The AI questions carry an "AI" tag, and mock interviews prefer AI questions when a pack has them. Added questions are saved in the browser like other progress.
+
 ## Decisions log
 
 | Date | Decision | Why |
@@ -152,6 +165,7 @@ A full pass at 1280px, 390px and 320px wide, with automated accessibility checks
 | 2026-11-30 | Progress in localStorage, no accounts | Least effort, no privacy/security burden. Cross-device sync is a possible later feature. |
 | 2026-11-30 | Vendor sql.js instead of a CDN | One less thing that can break during a demo. |
 | 2026-11-30 | Redesign around Tanner's art: retro windows, pixel sprites in code, waves, two data infographics | Matches his brand images; inline SVG means no extra requests or build step. |
+| 2026-12-01 | AI questions through a Cloudflare Worker that holds the OpenRouter key | A public static site can't hide a key; the Worker keeps it secret and needs no setup from visitors. Every AI answer key is still checked against the data. |
 
 ## Running it locally
 
@@ -166,10 +180,5 @@ python3 -m http.server 8000
 
 - Cross-device progress (needs accounts + a database, e.g. Supabase).
 - More dialects (Postgres via PGlite) so users can practice the syntax their target company uses.
-- Optional AI-written questions behind a user-supplied API key.
 - Company-style question sets ("product analytics", "marketing", "finance").
 - Analytics events for the course experiments (A/B test hint timing, guide prompts).
-
-## AI-written questions moved to a branch (2026-12-01)
-
-Tanner asked to put the live site back to how it was before the AI-written questions feature while keeping the work. The AI feature (app.js AI block, config.js, ai-proxy/ Worker code and README, AI styles, and its notes) lives on the `ai-questions` branch, unchanged. Main reverted the three AI commits (1c02fe8, 7a316d2, 335d62f) with a normal revert commit, so no history was deleted. The `.gitignore` key patterns stayed on main. The Cloudflare Worker `queryready-ai` was left deployed and untouched; with no config.js on main the site never calls it. To bring the feature back, merge `ai-questions` into main.
