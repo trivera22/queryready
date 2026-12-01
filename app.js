@@ -206,9 +206,12 @@ async function aiChat(messages, onStep) {
   const url = AI_CFG.proxy, headers = { "Content-Type": "application/json" };
   let lastErr = null;
   for (const model of AI_CFG.models) {
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 150000);
+    // The free model is slow (often 1 to 3 minutes). Show a running clock so it never looks stuck.
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 240000), t0 = Date.now(), name = model.split("/")[1].replace(/:free$/, "");
+    const tick = () => { if (onStep) onStep(`Asking ${name} to write questions for this data… ${Math.round((Date.now() - t0) / 1000)}s (usually 1 to 3 minutes)`); };
+    const clock = setInterval(tick, 1000);
     try {
-      if (onStep) onStep(`Asking ${model.split("/")[1].replace(/:free$/, "")} to write questions for this data (usually 20 to 90 seconds)…`);
+      tick();
       const r = await fetch(url, { method: "POST", headers, signal: c.signal, body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 8000, reasoning: { effort: "low", exclude: true } }) });
       const data = await r.json().catch(() => ({}));
       if (!r.ok || data.error) {
@@ -220,8 +223,11 @@ async function aiChat(messages, onStep) {
       const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
       if (text) return text;
       lastErr = new Error("The AI model returned an empty answer.");
-    } catch (e) { lastErr = e.name === "AbortError" ? new Error("The AI model took too long to answer.") : e; }
-    finally { clearTimeout(t); }
+    } catch (e) {
+      // A timeout may still have used up a request on the server, so don't spend another on the backup model.
+      if (e.name === "AbortError") throw new Error("The AI model took too long to answer.");
+      lastErr = e;
+    } finally { clearTimeout(t); clearInterval(clock); }
   }
   throw lastErr || new Error("The AI model could not be reached.");
 }
@@ -260,7 +266,7 @@ function conceptsFromSQL(sql) {
   if (/^\s*with\b/.test(s)) c.push("cte");
   if (/\bover\s*\(/.test(s)) c.push("window");
   if (/\bjoin\b/.test(s)) c.push("join");
-  if (/\(\s*select\b/.test(s)) c.push("subquery");
+  if (/\(\s*select\b/.test(s.replace(/\bas\s*\(\s*select\b/g, ""))) c.push("subquery");
   if (/\bhaving\b/.test(s)) c.push("having");
   if (/\bgroup by\b/.test(s)) c.push("group");
   if (/\b(count|sum|avg|min|max)\s*\(/.test(s)) c.push("agg");
