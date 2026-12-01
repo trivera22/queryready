@@ -1,1 +1,10 @@
 tools/__pycache__/
+
+# Never commit API keys
+.env
+*.key
+*key*.txt
+*Key*.txt
+*KEY*.txt
+openrouter*.txt
+.dev.vars
