@@ -10,7 +10,6 @@ const ALLOWED_ORIGINS = [
 ];
 // Only free models, so the key can't be used to run up a bill.
 const ALLOWED_MODELS = [
-  "nvidia/nemotron-3.5-lightning:free",
   "nvidia/nemotron-3-ultra-550b-a55b:free",
   "nvidia/nemotron-3.5-super-vl:free",
 ];
@@ -55,8 +54,7 @@ export default {
       messages: body.messages.map(m => ({ role: m.role === "system" ? "system" : "user", content: String(m.content) })),
       temperature: Math.min(Math.max(Number(body.temperature) || 0.4, 0), 1),
       max_tokens: Math.min(Number(body.max_tokens) || MAX_TOKENS, MAX_TOKENS),
-      // Lightning ignores "effort" and can spend every token thinking, so its reasoning is switched off.
-      reasoning: body.model.includes("lightning") ? { enabled: false } : { effort: "low", exclude: true },
+      reasoning: { effort: "low", exclude: true },
     };
 
     // Same dataset, same prompt: answer from the cache instead of spending free quota.
